@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="en"><head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
+    <link rel="icon" href="data:,">
+    <title>Sequences and Series 互动学习网站</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #faf7f0;
+        --surface: #ffffff;
+        --text: #1c1917;
+        --dim: #78716c;
+        --border: #e7e0d2;
+        --accent: #0f766e;
+        --accent-soft: #ccfbf1;
+        --accent-ink: #0b5a53;
+        --amber: #d97706;
+        --amber-soft: #fef3c7;
+        --radius: 16px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #141210;
+          --surface: #1f1c19;
+          --text: #f5f0e8;
+          --dim: #a8a29e;
+          --border: #37322c;
+          --accent: #2dd4bf;
+          --accent-soft: #134e4a;
+          --accent-ink: #5eead4;
+          --amber: #f59e0b;
+          --amber-soft: #451a03;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        font-size: 16px;
+        line-height: 1.5;
+      }
+      .font-display { font-family: Georgia, "Times New Roman", "Songti SC", "STSong", serif; }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      button { font: inherit; cursor: pointer; color: inherit; background: none; border: none; }
+      input, textarea { font: inherit; color: inherit; }
+      main { max-width: 48rem; margin: 0 auto; padding: 1rem 1rem 3rem; }
+
+      /* top bar */
+      .topbar { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+      .lang-group { display: flex; border: 1px solid var(--border); background: var(--surface); border-radius: 999px; padding: 2px; }
+      .lang-group button { border-radius: 999px; padding: 0.25rem 0.9rem; font-size: 0.875rem; font-weight: 500; white-space: nowrap; }
+      .lang-group button.on { background: var(--accent); color: #fff; }
+      @media (prefers-color-scheme: dark) { .lang-group button.on { color: #06231f; } }
+      .counts { margin-left: auto; font-size: 0.875rem; color: var(--dim); }
+      .btn-outline { border: 1px solid var(--border); background: var(--surface); border-radius: 999px; padding: 0.25rem 0.8rem; font-size: 0.875rem; }
+      .btn-outline.armed { border-color: var(--amber); background: var(--amber); color: #fff; font-weight: 600; }
+
+      .btn-amber { background: var(--amber); color: #fff; border-radius: 999px; padding: 0.45rem 1.1rem; font-size: 0.9rem; font-weight: 600; white-space: nowrap; }
+
+      /* cards & sections */
+      .card { border: 1px solid var(--border); background: var(--surface); border-radius: var(--radius); padding: 1rem; }
+      @media (min-width: 640px) { .card { padding: 1.25rem; } }
+      .card.highlight { border-color: var(--amber); box-shadow: 0 0 0 2px var(--amber); }
+      section.block { margin-top: 2rem; }
+      h2.sec { font-size: 1.5rem; font-weight: 700; margin: 0; }
+      h2.sec .n { font-size: 1rem; font-weight: 400; color: var(--dim); }
+      .stack { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 0.75rem; }
+
+      /* explorer */
+      .seg { display: flex; gap: 0.5rem; margin-top: 0.75rem; }
+      .seg button { border-radius: 999px; padding: 0.35rem 1rem; font-size: 0.875rem; font-weight: 500; border: 1px solid var(--border); }
+      .seg button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+      @media (prefers-color-scheme: dark) { .seg button.on { color: #06231f; } }
+      .sliders { display: grid; gap: 1rem; margin-top: 1rem; }
+      @media (min-width: 640px) { .sliders { grid-template-columns: repeat(3, 1fr); } }
+      .sliders label { display: block; font-size: 0.875rem; }
+      .sliders .lab { color: var(--dim); }
+      .sliders .lab strong { color: var(--text); }
+      .sliders input[type="range"] { width: 100%; accent-color: var(--accent); min-height: 2.25rem; }
+      .terms { margin-top: 1rem; font-size: 1.05rem; line-height: 1.9; overflow-wrap: anywhere; }
+      .terms b { font-weight: 600; }
+      .terms .sep, .terms .dots { color: var(--dim); }
+      .sumline { margin-top: 0.4rem; font-size: 0.9rem; }
+      .sumline .lab { color: var(--dim); }
+      .sumline .val { font-size: 1.15rem; }
+
+      /* toolkit */
+      .toolkit-grid { display: grid; gap: 0.75rem; margin-top: 0.75rem; }
+      @media (min-width: 640px) { .toolkit-grid { grid-template-columns: 1fr 1fr; } }
+      .toolkit-grid h3 { margin: 0; font-size: 1rem; font-weight: 700; }
+      .toolkit-grid ul { list-style: none; margin: 0.6rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.65rem; }
+      .toolkit-grid .rlabel { font-size: 0.72rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; color: var(--dim); }
+      .toolkit-grid .formula { font-size: 1rem; font-weight: 600; line-height: 1.35; margin: 0.1rem 0 0; }
+      .toolkit-grid .note { font-size: 0.875rem; color: var(--dim); margin: 0.15rem 0 0; }
+
+      /* filters */
+      .filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+      .search { flex: 1 1 11rem; border: 1px solid var(--border); background: var(--surface); border-radius: 999px; padding: 0.5rem 1rem; font-size: 0.875rem; min-width: 0; }
+      .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.7rem; align-items: center; }
+      .chips .clab { font-size: 0.75rem; color: var(--dim); margin-right: 0.1rem; }
+      .chip { border-radius: 999px; padding: 0.3rem 0.8rem; font-size: 0.78rem; font-weight: 500; border: 1px solid var(--border); background: var(--surface); min-height: 2.25rem; }
+      .chip.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+      @media (prefers-color-scheme: dark) { .chip.on { color: #06231f; } }
+
+      /* problem cards */
+      .meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+      .tag-cat { background: var(--accent-soft); color: var(--accent-ink); border-radius: 999px; padding: 0.15rem 0.65rem; font-size: 0.75rem; font-weight: 600; }
+      .tag-src { border: 1px solid var(--border); border-radius: 999px; padding: 0.15rem 0.65rem; font-size: 0.75rem; color: var(--dim); }
+      .stars { font-size: 0.75rem; color: var(--dim); letter-spacing: 0.1em; }
+      .tag-correct { background: var(--accent); color: #fff; border-radius: 999px; padding: 0.15rem 0.65rem; font-size: 0.75rem; font-weight: 600; }
+      @media (prefers-color-scheme: dark) { .tag-correct { color: #06231f; } }
+      .status-btns { margin-left: auto; display: flex; gap: 0.35rem; }
+      .status-btns button { border-radius: 999px; padding: 0.25rem 0.75rem; font-size: 0.75rem; font-weight: 500; border: 1px solid var(--border); color: var(--dim); min-height: 2.25rem; }
+      .status-btns button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+      .status-btns button.on.mastered { background: var(--amber); border-color: var(--amber); }
+      @media (prefers-color-scheme: dark) { .status-btns button.on { color: #06231f; } .status-btns button.on.mastered { color: #2a1503; } }
+      .p-title { margin: 0.7rem 0 0; font-size: 1.125rem; font-weight: 700; line-height: 1.35; }
+      .p-statement { margin: 0.5rem 0 0; font-size: 1rem; line-height: 1.65; }
+      ol.steps { list-style: none; margin: 0.75rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+      ol.steps li { background: var(--bg); border-radius: 12px; padding: 0.55rem 0.8rem; font-size: 0.9rem; line-height: 1.6; }
+      ol.steps .step-n { font-weight: 600; color: var(--accent-ink); }
+      .answer-box { margin-top: 0.75rem; border: 1px solid var(--amber); border-radius: 12px; padding: 0.55rem 0.8rem; }
+      .answer-box .alab { font-size: 0.875rem; font-weight: 600; color: var(--amber); }
+      .answer-box .aval { font-size: 1rem; font-weight: 700; }
+      .card-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+      .btn-step { background: var(--accent); color: #fff; border-radius: 999px; padding: 0.4rem 1rem; font-size: 0.875rem; font-weight: 500; }
+      @media (prefers-color-scheme: dark) { .btn-step { color: #06231f; } }
+      .btn-ghost { border: 1px solid var(--border); border-radius: 999px; padding: 0.4rem 1rem; font-size: 0.875rem; font-weight: 500; }
+      .answer-area { margin-top: 1rem; border-top: 1px solid var(--border); padding-top: 0.8rem; }
+      .answer-area label { display: block; font-size: 0.875rem; font-weight: 500; }
+      .answer-input-row { display: flex; gap: 0.5rem; margin-top: 0.4rem; }
+      .answer-input { flex: 1; min-width: 0; border: 1px solid var(--border); background: var(--bg); border-radius: 999px; padding: 0.5rem 1rem; font-size: 0.875rem; }
+      textarea.answer-input { border-radius: 12px; width: 100%; line-height: 1.6; resize: vertical; }
+      .btn-submit { flex-shrink: 0; background: var(--accent); color: #fff; border-radius: 999px; padding: 0.5rem 1.1rem; font-size: 0.875rem; font-weight: 600; }
+      @media (prefers-color-scheme: dark) { .btn-submit { color: #06231f; } }
+      .hint-line { margin: 0.45rem 0 0; font-size: 0.75rem; color: var(--dim); }
+      .verdict { margin-top: 0.6rem; border-radius: 12px; padding: 0.55rem 0.8rem; font-size: 0.875rem; }
+      .verdict.ok { background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
+      .verdict.no { border: 1px solid var(--amber); }
+      .self-grade { margin-top: 0.6rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; font-size: 0.875rem; }
+      .attempt-line { margin: 0.6rem 0 0; font-size: 0.75rem; color: var(--dim); }
+      .attempt-line b { color: var(--text); font-weight: 500; }
+      .empty { margin-top: 0.75rem; font-size: 0.875rem; color: var(--dim); }
+
+      footer { margin-top: 2.5rem; font-size: 0.8rem; color: var(--dim); line-height: 1.6; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div id="app"></div>
+      <noscript><p>This page needs JavaScript. 本页需要启用 JavaScript。</p></noscript>
+    </main>
+    <script>
+      "use strict";
+      var DATA = {"problems":[{"id":"S1","kind":"sample","category":"arithmetic","difficulty":1,"title":{"en":"Sample 1 · Multiples of 7 or 11","zh":"例题 1 · 7 或 11 的倍数"},"statement":{"en":"What is the sum of all multiples of 7 or 11 less than 1000?","zh":"求小于 1000 的所有 7 或 11 的倍数之和。"},"steps":[{"en":"Split into two arithmetic sums: (7 + 14 + … + 994) + (11 + 22 + … + 990). Multiples of 77 are counted twice, so subtract (77 + 154 + … + 924) once — inclusion–exclusion.","zh":"拆成两个等差求和：(7+14+…+994)+(11+22+…+990)。77 的倍数被重复计算，需减去一次 (77+154+…+924)——容斥原理。"},{"en":"994 is the 142nd multiple of 7, so the first sum is 142⁄2 · (7 + 994).","zh":"994 是 7 的第 142 个倍数，第一部分和为 142⁄2·(7+994)。"},{"en":"990 is the 90th multiple of 11 → 90⁄2 · (11 + 990). 924 is the 12th multiple of 77 → 12⁄2 · (77 + 924).","zh":"990 是 11 的第 90 个倍数 → 90⁄2·(11+990)；924 是 77 的第 12 个倍数 → 12⁄2·(77+924)。"},{"en":"Total = (71 + 45 − 6) × 1001 = 110 × 1001.","zh":"总和 = (71+45−6)×1001 = 110×1001。"}],"answer":{"en":"110110","zh":"110110"},"check":{"type":"numbers","sets":[[110110]]}},{"id":"S2","kind":"sample","category":"mixed","difficulty":2,"title":{"en":"Sample 2 · Guess the closed form","zh":"例题 2 · 猜通项"},"statement":{"en":"A sequence is given by t₁ = 1 and tₙ₊₁ = tₙ + 3n² + 3n + 1. Evaluate t₁₀₀.","zh":"数列由 t₁ = 1 且 tₙ₊₁ = tₙ + 3n² + 3n + 1 给出。求 t₁₀₀。"},"steps":[{"en":"The difference is not constant, so it is not arithmetic. Compute: t₂ = 1 + 3 + 3 + 1 = 8, t₃ = 8 + 12 + 6 + 1 = 27.","zh":"差不恒定，不是等差数列。计算：t₂=1+3+3+1=8，t₃=8+12+6+1=27。"},{"en":"1, 8, 27, … suggests tₙ = n³.","zh":"1, 8, 27, … 提示 tₙ = n³。"},{"en":"Verify: (n + 1)³ − n³ = 3n² + 3n + 1, exactly the given increment, and 1³ = 1 = t₁. So the two definitions agree.","zh":"验证：(n+1)³−n³ = 3n²+3n+1，正好是给定的增量，且 1³=1=t₁，两定义一致。"}],"answer":{"en":"t₁₀₀ = 100³ = 1,000,000","zh":"t₁₀₀ = 100³ = 1,000,000"},"check":{"type":"numbers","sets":[[1000000]]}},{"id":"S3","kind":"sample","category":"geometric","difficulty":2,"title":{"en":"Sample 3 · Four terms in geometric order","zh":"例题 3 · 四项成等比"},"statement":{"en":"If a, b, a + b and ab are positive numbers forming 4 consecutive terms of a geometric sequence, find a.","zh":"若 a、b、a+b、ab 为正数且构成等比数列的连续四项，求 a。"},"steps":[{"en":"Equal ratios: b⁄a = (a + b)⁄b = (ab)⁄(a + b).","zh":"公比相等：b⁄a = (a+b)⁄b = (ab)⁄(a+b)。"},{"en":"From b⁄a = (a + b)⁄b: a² + ab = b², so (b⁄a)² − (b⁄a) − 1 = 0, giving b⁄a = (1 + √5)⁄2 (positive root).","zh":"由 b⁄a=(a+b)⁄b 得 a²+ab=b²，即 (b⁄a)²−(b⁄a)−1=0，取正根 b⁄a=(1+√5)⁄2。"},{"en":"From (a + b)⁄b = (ab)⁄(a + b): a² = a + b, so a = 1 + b⁄a = 1 + (1 + √5)⁄2.","zh":"由 (a+b)⁄b=(ab)⁄(a+b) 得 a²=a+b，故 a=1+b⁄a=1+(1+√5)⁄2。"}],"answer":{"en":"a = (3 + √5) ⁄ 2","zh":"a = (3 + √5) ⁄ 2"},"check":{"type":"numbers","sets":[[2.618033988749895]]}},{"id":"Q1","kind":"problem","category":"geometric","difficulty":2,"title":{"en":"Problem 1 · Find the first three terms","zh":"习题 1 · 求前三项"},"statement":{"en":"In a geometric series, t₅ + t₇ = 1500 and t₁₁ + t₁₃ = 187500. Find all possible values for the first three terms.","zh":"在等比数列中，t₅ + t₇ = 1500 且 t₁₁ + t₁₃ = 187500。求前三项的所有可能值。"},"steps":[{"en":"Divide: (t₁₁ + t₁₃) ⁄ (t₅ + t₇) = 187500 ⁄ 1500 = 125.","zh":"作比：(t₁₁+t₁₃)⁄(t₅+t₇) = 187500⁄1500 = 125。"},{"en":"In terms of a and r this ratio is ar¹⁰(1 + r²) ⁄ [ar⁴(1 + r²)] = r⁶, so r⁶ = 125.","zh":"用 a、r 表示，该比值为 ar¹⁰(1+r²)⁄[ar⁴(1+r²)] = r⁶，故 r⁶ = 125。"},{"en":"Hence r = ±√5. Then t₅ + t₇ = 25a + 125a = 150a = 1500, so a = 10.","zh":"故 r = ±√5。再由 t₅+t₇ = 25a+125a = 150a = 1500，得 a = 10。"}],"answer":{"en":"10, 10√5, 50  or  10, −10√5, 50","zh":"10, 10√5, 50  或  10, −10√5, 50"},"check":{"type":"numbers","sets":[[10,22.360679774997898,50],[10,-22.360679774997898,50],[10,22.360679774997898,-22.360679774997898,50]]}},{"id":"Q2","kind":"problem","category":"arithmetic","difficulty":1,"title":{"en":"Problem 2 · A quadratic in disguise","zh":"习题 2 · 伪装的二次方程"},"statement":{"en":"Given that a, b, c are consecutive terms of an arithmetic sequence with distinct terms, calculate x if (b − c)x² + (c − a)x + (a − b) = 0.","zh":"已知 a、b、c 是各项互不相同的等差数列的连续三项，若 (b−c)x² + (c−a)x + (a−b) = 0，求 x。"},"steps":[{"en":"Let d ≠ 0 be the common difference. Then b − c = −d, c − a = 2d, a − b = −d.","zh":"设公差 d ≠ 0，则 b−c = −d，c−a = 2d，a−b = −d。"},{"en":"The equation becomes −dx² + 2dx − d = 0, i.e. −d(x − 1)² = 0.","zh":"方程变为 −dx²+2dx−d = 0，即 −d(x−1)² = 0。"},{"en":"Since d ≠ 0, (x − 1)² = 0.","zh":"因 d ≠ 0，得 (x−1)² = 0。"}],"answer":{"en":"x = 1","zh":"x = 1"},"check":{"type":"numbers","sets":[[1]]}},{"id":"Q3","kind":"problem","category":"mixed","difficulty":2,"title":{"en":"Problem 3 · Arithmetic and geometric at once","zh":"习题 3 · 既等差又等比"},"statement":{"en":"If x, 4, y are consecutive terms of an arithmetic sequence and x, 3, y are consecutive terms of a geometric sequence, calculate 1⁄x + 1⁄y.","zh":"若 x, 4, y 是等差数列的连续三项，且 x, 3, y 是等比数列的连续三项，求 1⁄x + 1⁄y。"},"steps":[{"en":"Arithmetic: 4 = x + d and y = 4 + d, so x + y = 8.","zh":"等差：4 = x+d，y = 4+d，故 x+y = 8。"},{"en":"Geometric: xr = 3 and 3r = y (r ≠ 0), so xy = 3r · 3⁄r = 9.","zh":"等比：xr = 3，3r = y（r≠0），故 xy = 3r·3⁄r = 9。"},{"en":"1⁄x + 1⁄y = (x + y) ⁄ xy = 8 ⁄ 9.","zh":"1⁄x + 1⁄y = (x+y)⁄xy = 8⁄9。"}],"answer":{"en":"8 ⁄ 9","zh":"8 ⁄ 9"},"check":{"type":"numbers","sets":[[0.8888888888888888]]}},{"id":"Q4","kind":"problem","category":"mixed","difficulty":3,"title":{"en":"Problem 4 · Product 125, two sequences","zh":"习题 4 · 积为 125 的三数"},"statement":{"en":"Three different numbers, whose product is 125, are 3 consecutive terms of a geometric sequence. At the same time they are the 1st, 3rd and 6th terms of an arithmetic sequence. Find the three numbers.","zh":"三个互不相同、乘积为 125 的数，既是等比数列的连续三项，同时又分别是某等差数列的第 1、3、6 项。求这三个数。"},"steps":[{"en":"Write the numbers as 5⁄r, 5, 5r: their product is 125, so the middle term cubed is 125, giving 5.","zh":"设三数为 5⁄r, 5, 5r：乘积为 125，故中间项的立方为 125，得 5。"},{"en":"Let d be the arithmetic difference. 5⁄r is the 1st term and 5 the 3rd: 5 − 5⁄r = 2d. 5r is the 6th: 5r − 5 = 3d.","zh":"设等差公差为 d。5⁄r 为第 1 项、5 为第 3 项：5−5⁄r=2d；5r 为第 6 项：5r−5=3d。"},{"en":"Eliminating d: 3(5 − 5⁄r) = 2(5r − 5), which simplifies to 2r² − 5r + 3 = 0, i.e. (2r − 3)(r − 1) = 0.","zh":"消去 d：3(5−5⁄r)=2(5r−5)，化简得 2r²−5r+3=0，即 (2r−3)(r−1)=0。"},{"en":"r = 1 gives 5, 5, 5 — not distinct, discard. r = 3⁄2 gives the numbers below.","zh":"r=1 给出 5,5,5，不互不相同，舍去。r=3⁄2 给出下述三数。"}],"answer":{"en":"10⁄3, 5, 15⁄2","zh":"10⁄3, 5, 15⁄2"},"check":{"type":"numbers","sets":[[3.3333333333333335,5,7.5]]}},{"id":"Q5","kind":"problem","category":"sums","difficulty":2,"title":{"en":"Problem 5 · Sum of triangular numbers","zh":"习题 5 · 三角数之和"},"statement":{"en":"The kth triangular number is Tₖ = 1 + 2 + … + k = k(k + 1)⁄2. The first six are 1, 3, 6, 10, 15, 21. Find the sum of the first 200 triangular numbers.","zh":"第 k 个三角数 Tₖ = 1+2+…+k = k(k+1)⁄2，前六个为 1, 3, 6, 10, 15, 21。求前 200 个三角数之和。"},"steps":[{"en":"Σ Tₖ = Σ (k² + k)⁄2 = ½ Σ k² + ½ Σ k.","zh":"Σ Tₖ = Σ (k²+k)⁄2 = ½Σk² + ½Σk。"},{"en":"Using the toolkit sums: = ½ · N(N + 1)(2N + 1)⁄6 + ½ · N(N + 1)⁄2 = N(N + 1)(N + 2)⁄6.","zh":"用工具箱公式：= ½·N(N+1)(2N+1)⁄6 + ½·N(N+1)⁄2 = N(N+1)(N+2)⁄6。"},{"en":"Set N = 200: 200 · 201 · 202 ⁄ 6.","zh":"取 N=200：200·201·202⁄6。"}],"answer":{"en":"1,353,400","zh":"1,353,400"},"check":{"type":"numbers","sets":[[1353400]]}},{"id":"Q6","kind":"problem","category":"arithmetic","difficulty":2,"title":{"en":"Problem 6 · Pentagon angles","zh":"习题 6 · 五边形内角"},"statement":{"en":"If the interior angles of a pentagon form an arithmetic sequence and one interior angle is 90°, find all possible values of the largest angle.","zh":"若五边形的内角成等差数列，且其中一个内角为 90°，求最大角的所有可能值。"},"steps":[{"en":"Write the angles as a − 2d, a − d, a, a + d, a + 2d. Their sum is 540°, so 5a = 540 and a = 108°.","zh":"设内角为 a−2d, a−d, a, a+d, a+2d，和为 540°，故 5a=540，a=108°。"},{"en":"The 90° angle cannot be the middle term (108°). Case 1: a − d = 90 → d = 18, largest = a + 2d = 144°.","zh":"90° 不可能是中间项（108°）。情形 1：a−d=90 → d=18，最大角 = a+2d = 144°。"},{"en":"Case 2: a − 2d = 90 → d = 9, largest = a + 2d = 126°.","zh":"情形 2：a−2d=90 → d=9，最大角 = a+2d = 126°。"}],"answer":{"en":"126° or 144°","zh":"126° 或 144°"},"check":{"type":"numbers","sets":[[126,144],[126],[144]]}},{"id":"Q7","kind":"problem","category":"geometric","difficulty":3,"title":{"en":"Problem 7 · Four integers in geometric order","zh":"习题 7 · 四个整数成等比"},"statement":{"en":"Find the integers a, b, c, d such that: b + c = 30; a + d = 35; and a < b < c < d are in geometric sequence.","zh":"求整数 a、b、c、d，使其满足：b + c = 30；a + d = 35；且 a < b < c < d 成等比数列。"},"steps":[{"en":"Write the terms as k, kr, kr², kr³. Then kr + kr² = 30 …(1) and k + kr³ = 35 …(2).","zh":"设四数为 k, kr, kr², kr³，则 kr+kr²=30 …(1)，k+kr³=35 …(2)。"},{"en":"Dividing (2) by (1): (1 + r³) ⁄ (r + r²) = 7⁄6, giving 6r³ − 7r² − 7r + 6 = 0 = (r + 1)(2r − 3)(3r − 2).","zh":"(2)÷(1)：(1+r³)⁄(r+r²)=7⁄6，得 6r³−7r²−7r+6=0=(r+1)(2r−3)(3r−2)。"},{"en":"So r = −1, 3⁄2 or 2⁄3. r = −1 makes (2) impossible (and breaks a < b < c < d).","zh":"故 r=−1、3⁄2 或 2⁄3。r=−1 使 (2) 无解（且违反 a<b<c<d）。"},{"en":"r = 2⁄3 in (1) gives k = 27; r = 3⁄2 gives k = 8. Both give the same set, sorted increasingly below.","zh":"r=2⁄3 代入 (1) 得 k=27；r=3⁄2 得 k=8。两者给出同一组数，按增序排列如下。"}],"answer":{"en":"(a, b, c, d) = (8, 12, 18, 27)","zh":"(a, b, c, d) = (8, 12, 18, 27)"},"check":{"type":"numbers","sets":[[8,12,18,27]]}},{"id":"Q8","kind":"problem","category":"arithmetic","difficulty":2,"title":{"en":"Problem 8 · Random arithmetic triple","zh":"习题 8 · 随机等差三数组"},"statement":{"en":"t₁ is chosen at random from {1, 2, 3}, t₂ from {4, 5, 6}, and t₃ from {7, 8, 9}. What is the probability that t₁, t₂, t₃ is an arithmetic sequence?","zh":"t₁ 从 {1,2,3} 中随机选取，t₂ 从 {4,5,6} 中随机选取，t₃ 从 {7,8,9} 中随机选取。求 t₁, t₂, t₃ 成等差数列的概率。"},"steps":[{"en":"Arithmetic ⇔ t₁ + t₃ = 2t₂. There are 3 × 3 × 3 = 27 equally likely triples.","zh":"等差 ⇔ t₁+t₃ = 2t₂。共有 3×3×3 = 27 种等可能的三数组。"},{"en":"The working triples are: (1,4,7), (1,5,9), (2,5,8), (3,5,7), (3,6,9) — only 5.","zh":"满足条件的有：(1,4,7)、(1,5,9)、(2,5,8)、(3,5,7)、(3,6,9)，共 5 种。"}],"answer":{"en":"5 ⁄ 27","zh":"5 ⁄ 27"},"check":{"type":"numbers","sets":[[0.18518518518518517]]}},{"id":"Q9","kind":"problem","category":"arithmetic","difficulty":1,"title":{"en":"Problem 9 · 25 consecutive integers","zh":"习题 9 · 25 个连续整数"},"statement":{"en":"The sum of 25 consecutive integers is 500. Determine the smallest of the 25 integers.","zh":"25 个连续整数之和为 500。求其中最小的整数。"},"steps":[{"en":"Method 1: with an odd count, the average is the middle (13th) integer: 500 ⁄ 25 = 20.","zh":"方法 1：个数为奇数时，平均数即中间（第 13 个）整数：500⁄25 = 20。"},{"en":"The smallest is 12 steps below the middle: 20 − 12 = 8.","zh":"最小的比中间的小 12：20 − 12 = 8。"},{"en":"Check with the sum formula: 500 = 25⁄2 · (a + a + 24) gives a = 8. ✓","zh":"用求和公式验证：500 = 25⁄2·(a+a+24)，得 a = 8。✓"}],"answer":{"en":"8","zh":"8"},"check":{"type":"numbers","sets":[[8]]}},{"id":"Q10","kind":"problem","category":"arithmetic","difficulty":1,"title":{"en":"Problem 10 · Counting terms","zh":"习题 10 · 数项数"},"statement":{"en":"What is the number of terms in the arithmetic sequence −1994, −1992, −1990, …, 1992, 1994?","zh":"等差数列 −1994, −1992, −1990, …, 1992, 1994 共有多少项？"},"steps":[{"en":"Here a = −1994 and d = 2. The last term satisfies −1994 + 2(n − 1) = 1994.","zh":"此处 a=−1994，d=2。末项满足 −1994+2(n−1)=1994。"},{"en":"So 2(n − 1) = 3988, n − 1 = 1994.","zh":"故 2(n−1)=3988，n−1=1994。"}],"answer":{"en":"1995 terms","zh":"1995 项"},"check":{"type":"numbers","sets":[[1995]]}},{"id":"Q11","kind":"problem","category":"sums","difficulty":2,"title":{"en":"Problem 11 · From Sₙ = 3ⁿ − 1","zh":"习题 11 · 由 Sₙ = 3ⁿ − 1 出发"},"statement":{"en":"The sum of the first n terms of a sequence is Sₙ = 3ⁿ − 1. (a) If tₙ is the nth term, determine t₁, t₂, t₃. (b) Prove that tₙ₊₁ ⁄ tₙ is constant for all n.","zh":"某数列前 n 项和为 Sₙ = 3ⁿ − 1。(a) 设 tₙ 为第 n 项，求 t₁、t₂、t₃。(b) 证明 tₙ₊₁ ⁄ tₙ 对所有 n 均为常数。"},"steps":[{"en":"(a) t₁ = S₁ = 3¹ − 1 = 2. S₂ = 8, so t₂ = 8 − 2 = 6. S₃ = 26, so t₃ = 26 − 8 = 18.","zh":"(a) t₁=S₁=3¹−1=2；S₂=8，故 t₂=8−2=6；S₃=26，故 t₃=26−8=18。"},{"en":"(b) tₙ₊₁ ⁄ tₙ = (Sₙ₊₁ − Sₙ) ⁄ (Sₙ − Sₙ₋₁) = (3ⁿ⁺¹ − 3ⁿ) ⁄ (3ⁿ − 3ⁿ⁻¹).","zh":"(b) tₙ₊₁⁄tₙ = (Sₙ₊₁−Sₙ)⁄(Sₙ−Sₙ₋₁) = (3ⁿ⁺¹−3ⁿ)⁄(3ⁿ−3ⁿ⁻¹)。"},{"en":"= 3ⁿ(3 − 1) ⁄ [3ⁿ⁻¹(3 − 1)] = 3, a constant. So the sequence is geometric with ratio 3.","zh":"= 3ⁿ(3−1)⁄[3ⁿ⁻¹(3−1)] = 3，为常数。故该数列为公比 3 的等比数列。"}],"answer":{"en":"t₁ = 2, t₂ = 6, t₃ = 18; ratio = 3","zh":"t₁ = 2, t₂ = 6, t₃ = 18；比值 = 3"},"check":{"type":"numbers","sets":[[2,6,18,3],[2,6,18]],"hint":{"en":"Enter t₁, t₂, t₃ — and the common ratio if you found it.","zh":"输入 t₁、t₂、t₃——求出公比的话也一并输入。"}}},{"id":"Q12","kind":"problem","category":"arithmetic","difficulty":1,"title":{"en":"Problem 12 · Terms between bounds","zh":"习题 12 · 区间内的项数"},"statement":{"en":"How many terms in the arithmetic sequence 7, 14, 21, … are between 40 and 28001?","zh":"等差数列 7, 14, 21, … 中，介于 40 与 28001 之间的项有多少个？"},"steps":[{"en":"The nth term is 7n. The smallest multiple of 7 above 40 is 42 (= 7 × 6).","zh":"第 n 项为 7n。大于 40 的最小 7 的倍数是 42（=7×6）。"},{"en":"The largest multiple of 7 below 28001 is 28000 (= 7 × 4000), since 28001⁄7 ≈ 4000.14.","zh":"小于 28001 的最大 7 的倍数是 28000（=7×4000），因 28001⁄7≈4000.14。"},{"en":"Count = 4000 − 6 + 1.","zh":"个数 = 4000 − 6 + 1。"}],"answer":{"en":"3995 terms","zh":"3995 项"},"check":{"type":"numbers","sets":[[3995]]}},{"id":"Q13","kind":"problem","category":"mixed","difficulty":2,"title":{"en":"Problem 13 · A recursive function","zh":"习题 13 · 递推函数"},"statement":{"en":"If f(1) = 2 and f(n + 1) = [3f(n) + 1] ⁄ 3 for n = 1, 2, 3, …, what is the value of f(100)?","zh":"若 f(1) = 2 且 f(n+1) = [3f(n)+1]⁄3（n = 1, 2, 3, …），求 f(100) 的值。"},"steps":[{"en":"Simplify: f(n + 1) = f(n) + 1⁄3. So the values f(1), f(2), … form an arithmetic sequence.","zh":"化简：f(n+1) = f(n) + 1⁄3。故 f(1), f(2), … 成等差数列。"},{"en":"First term 2, common difference 1⁄3. So f(100) = 2 + 99 × (1⁄3).","zh":"首项 2，公差 1⁄3。故 f(100) = 2 + 99×(1⁄3)。"}],"answer":{"en":"f(100) = 35","zh":"f(100) = 35"},"check":{"type":"numbers","sets":[[35]]}},{"id":"Q14","kind":"problem","category":"proof","difficulty":1,"title":{"en":"Problem 14 · Lines through a point","zh":"习题 14 · 过定点的直线族"},"statement":{"en":"Consider the family of lines px + qy = r which all pass through the point (−1, 2). Prove that p, q, r are consecutive terms of an arithmetic sequence.","zh":"考虑直线族 px + qy = r，它们都经过点 (−1, 2)。证明 p、q、r 是等差数列的连续三项。"},"steps":[{"en":"Substitute (x, y) = (−1, 2) into the line equation: −p + 2q = r.","zh":"将 (x, y) = (−1, 2) 代入直线方程：−p + 2q = r。"},{"en":"Rearrange: q − p = r − q. Equal consecutive differences — exactly the definition of an arithmetic sequence.","zh":"移项：q − p = r − q。相邻差相等——正是等差数列的定义。"}],"answer":{"en":"q − p = r − q, so p, q, r are in arithmetic sequence. ∎","zh":"q − p = r − q，故 p、q、r 成等差数列。∎"},"check":{"type":"self"}},{"id":"Q15","kind":"problem","category":"proof","difficulty":3,"title":{"en":"Problem 15 · Infinitely many geometric triples","zh":"习题 15 · 无穷多个等比三数组"},"statement":{"en":"An arithmetic sequence S has first term a and common difference d. The terms t₅, t₉, t₁₆ form a three-term geometric sequence with common ratio r. Prove that S contains infinitely many three-term geometric sequences, all with the same ratio r.","zh":"等差数列 S 首项为 a、公差为 d。其第 5、9、16 项构成公比为 r 的三项等比数列。证明 S 中含有无穷多个三项等比数列，且公比均为 r。"},"steps":[{"en":"If d = 0 the claim is trivial (ratio 1). Assume d ≠ 0. Geometric condition: t₅·t₁₆ = t₉², i.e. (a + 4d)(a + 15d) = (a + 8d)².","zh":"若 d=0 结论显然（公比 1）。设 d≠0。等比条件：t₅·t₁₆=t₉²，即 (a+4d)(a+15d)=(a+8d)²。"},{"en":"Expanding gives 3ad = 4d², so d = 3a⁄4. Then tₖ = a(3k + 1)⁄4 and r = t₉⁄t₅ = 28⁄16 = 7⁄4.","zh":"展开得 3ad=4d²，故 d=3a⁄4。于是 tₖ=a(3k+1)⁄4，r=t₉⁄t₅=28⁄16=7⁄4。"},{"en":"We need triples (i, j, k) with (3j + 1)² = (3i + 1)(3k + 1) and ratio 7⁄4, i.e. 3j + 1 a multiple of 28.","zh":"需找三数组 (i,j,k) 使 (3j+1)²=(3i+1)(3k+1) 且比值为 7⁄4，即 3j+1 为 28 的倍数。"},{"en":"Take 3j + 1 = 28n, 3i + 1 = 16n, 3k + 1 = 49n. With n = 3m + 1 (m ≥ 0), i = 16m + 5, j = 28m + 9, k = 49m + 16 are positive integers — one triple for every m.","zh":"取 3j+1=28n，3i+1=16n，3k+1=49n。令 n=3m+1（m≥0），则 i=16m+5，j=28m+9，k=49m+16 均为正整数——每个 m 给出一组。"}],"answer":{"en":"Triples at indices (16m + 5, 28m + 9, 49m + 16) all have ratio r = 7⁄4. ∎","zh":"下标为 (16m+5, 28m+9, 49m+16) 的三数组公比均为 r = 7⁄4。∎"},"check":{"type":"self"}},{"id":"Q16","kind":"problem","category":"mixed","difficulty":2,"title":{"en":"Problem 16 · Subtract the term before","zh":"习题 16 · 减前项数列"},"statement":{"en":"In the sequence 5, 3, −2, −5, …, each term after the first two is the preceding term minus the term before it. What is the sum of the first 32 terms?","zh":"数列 5, 3, −2, −5, … 中，前两项之后的每一项等于前一项减去再前一项。求前 32 项之和。"},"steps":[{"en":"Continue: 5, 3, −2, −5, −3, 2, 5, 3, −2, … (note t₃ = 3 − 5 = −2).","zh":"续写：5, 3, −2, −5, −3, 2, 5, 3, −2, …（注意 t₃=3−5=−2）。"},{"en":"The sequence repeats with period 6: 5, 3, −2, −5, −3, 2, whose sum is 0.","zh":"数列以 6 为周期重复：5, 3, −2, −5, −3, 2，其和为 0。"},{"en":"32 = 5 × 6 + 2, so the sum is 5 full cycles (0) plus the first 2 terms: 5 + 3.","zh":"32 = 5×6 + 2，故总和为 5 个完整周期（和 0）再加前 2 项：5+3。"}],"answer":{"en":"8","zh":"8"},"check":{"type":"numbers","sets":[[8]]}},{"id":"Q17","kind":"problem","category":"mixed","difficulty":3,"title":{"en":"Problem 17 · Telescoping recurrence","zh":"习题 17 · 裂项递推"},"statement":{"en":"Consider the sequence t₁ = 1, t₂ = 1 and tₙ = [(n − 3) ⁄ (n − 1)] · tₙ₋₂ for n ≥ 3. What is the value of t₁₉₉₈?","zh":"数列 t₁ = 1，t₂ = 1，且当 n ≥ 3 时 tₙ = [(n−3)⁄(n−1)]·tₙ₋₂。求 t₁₉₉₈ 的值。"},"steps":[{"en":"Only even-indexed terms are needed: t₁₉₉₈ = (1995⁄1997) · t₁₉₉₆.","zh":"只需偶数下标项：t₁₉₉₈ = (1995⁄1997)·t₁₉₉₆。"},{"en":"Unfold repeatedly: t₁₉₉₈ = (1995⁄1997)(1993⁄1995)(1991⁄1993)···(3⁄5)(1⁄3) · t₂.","zh":"反复展开：t₁₉₉₈ = (1995⁄1997)(1993⁄1995)(1991⁄1993)···(3⁄5)(1⁄3)·t₂。"},{"en":"Everything telescopes except the last denominator, and t₂ = 1.","zh":"各项裂项相消，只剩最后一个分母，且 t₂ = 1。"}],"answer":{"en":"t₁₉₉₈ = 1 ⁄ 1997","zh":"t₁₉₉₈ = 1 ⁄ 1997"},"check":{"type":"numbers","sets":[[0.000500751126690035]]}},{"id":"Q18","kind":"problem","category":"sums","difficulty":2,"title":{"en":"Problem 18 · When does Sₙ go negative?","zh":"习题 18 · Sₙ 何时为负"},"statement":{"en":"The nth term of an arithmetic sequence is tₙ = 555 − 7n. If Sₙ = t₁ + t₂ + … + tₙ, determine the smallest n for which Sₙ < 0.","zh":"等差数列的第 n 项为 tₙ = 555 − 7n。若 Sₙ = t₁ + t₂ + … + tₙ，求使 Sₙ < 0 的最小 n。"},"steps":[{"en":"t₁ = 548 and d = −7, so Sₙ = n⁄2 · [2(548) + (n − 1)(−7)] = n⁄2 · (1103 − 7n).","zh":"t₁=548，d=−7，故 Sₙ = n⁄2·[2(548)+(n−1)(−7)] = n⁄2·(1103−7n)。"},{"en":"Sₙ < 0 ⇔ 1103 − 7n < 0 ⇔ n > 1103⁄7 ≈ 157.6.","zh":"Sₙ<0 ⇔ 1103−7n<0 ⇔ n>1103⁄7≈157.6。"},{"en":"Check: S₁₅₇ = 314 > 0 and S₁₅₈ = −237 < 0.","zh":"验证：S₁₅₇=314>0，S₁₅₈=−237<0。"}],"answer":{"en":"n = 158","zh":"n = 158"},"check":{"type":"numbers","sets":[[158]]}},{"id":"E1","kind":"sample","category":"arithmetic","difficulty":1,"source":"AoPS Ch. 24 · Example 24-1","title":{"en":"Example 24-1 · The child's allowance","zh":"例题 24-1 · 孩子的零花钱"},"statement":{"en":"A child's mother gives her 10 cents one day. Every day thereafter her mother gives her 3 more cents than the previous day. After 20 days, how much does she have?","zh":"一位母亲第一天给孩子 10 美分，此后每天比前一天多给 3 美分。20 天后，孩子一共有多少钱？"},"steps":[{"en":"The daily amounts 10, 13, 16, 19, … form an arithmetic sequence with a = 10 and d = 3.","zh":"每天的金额 10, 13, 16, 19, … 成等差数列，a = 10，d = 3。"},{"en":"She receives money on 20 days, so n = 20. Use Sₙ = n⁄2 · (2a + (n − 1)d).","zh":"共给了 20 天，故 n = 20。用公式 Sₙ = n⁄2·(2a + (n−1)d)。"},{"en":"S₂₀ = 20⁄2 · (2·10 + 19·3) = 10 × 77.","zh":"S₂₀ = 20⁄2·(2·10 + 19·3) = 10 × 77。"}],"answer":{"en":"770 cents","zh":"770 美分"},"check":{"type":"numbers","sets":[[770]]}},{"id":"E2","kind":"sample","category":"arithmetic","difficulty":2,"source":"AoPS Ch. 24 · Example 24-2 (AHSME 1952)","title":{"en":"Example 24-2 · Ten terms vs five terms","zh":"例题 24-2 · 前十项与前五项"},"statement":{"en":"If the sum of the first ten terms of an arithmetic progression is four times the sum of the first five terms, find the ratio of the first term to the common difference. (AHSME 1952)","zh":"若某等差数列前十项之和是前五项之和的四倍，求首项与公差之比。(AHSME 1952)"},"steps":[{"en":"Write both sums with the formula: S₅ = 5(2a + 4d)⁄2 and S₁₀ = 10(2a + 9d)⁄2.","zh":"用公式写出两和：S₅ = 5(2a+4d)⁄2，S₁₀ = 10(2a+9d)⁄2。"},{"en":"Set S₁₀ = 4·S₅: 10(2a + 9d) = 4 · 5(2a + 4d), i.e. 10(2a + 9d) = 20(2a + 4d).","zh":"令 S₁₀ = 4·S₅：10(2a+9d) = 4·5(2a+4d)，即 10(2a+9d) = 20(2a+4d)。"},{"en":"Expand and simplify: 20a + 90d = 40a + 80d, so 10d = 20a.","zh":"展开化简：20a + 90d = 40a + 80d，得 10d = 20a。"}],"answer":{"en":"a ⁄ d = 1 ⁄ 2","zh":"a ⁄ d = 1 ⁄ 2"},"check":{"type":"numbers","sets":[[0.5]]}},{"id":"E3","kind":"sample","category":"geometric","difficulty":1,"source":"AoPS Ch. 24 · Example 24-3","title":{"en":"Example 24-3 · Alternating geometric sum","zh":"例题 24-3 · 交错等比求和"},"statement":{"en":"Find the sum 2 − 2⁄3 + 2⁄9 − 2⁄27 + 2⁄81.","zh":"求和：2 − 2⁄3 + 2⁄9 − 2⁄27 + 2⁄81。"},"steps":[{"en":"This is geometric with a = 2, r = −1⁄3, and n = 5 terms.","zh":"这是等比级数，a = 2，r = −1⁄3，共 n = 5 项。"},{"en":"Apply S = a(1 − rⁿ) ⁄ (1 − r) = (2 + 2⁄243) ⁄ (1 + 1⁄3).","zh":"用公式 S = a(1−rⁿ)⁄(1−r) = (2 + 2⁄243) ⁄ (1 + 1⁄3)。"},{"en":"= (488⁄243) ⁄ (4⁄3) = 488⁄243 × 3⁄4. (Check by adding the five terms directly!)","zh":"= (488⁄243) ⁄ (4⁄3) = 488⁄243 × 3⁄4。（可直接把五项相加验证！）"}],"answer":{"en":"122 ⁄ 81","zh":"122 ⁄ 81"},"check":{"type":"numbers","sets":[[1.5061728395061729]]}},{"id":"E4","kind":"sample","category":"proof","difficulty":3,"source":"AoPS Ch. 24 · Example 24-4","title":{"en":"Example 24-4 · Terms → 0 is not enough","zh":"例题 24-4 · 项趋于 0 还不够"},"statement":{"en":"Warning: just because the terms tend to zero, the sum need not converge! Show that the harmonic series 1 + 1⁄2 + 1⁄3 + 1⁄4 + ⋯ is divergent.","zh":"警告：通项趋于零，级数未必收敛！证明调和级数 1 + 1⁄2 + 1⁄3 + 1⁄4 + ⋯ 发散。"},"steps":[{"en":"Group the terms: 1 + ½ + (⅓ + ¼) + (⅕ + ⅙ + ⅐ + ⅛) + ⋯","zh":"把项分组：1 + ½ + (⅓ + ¼) + (⅕ + ⅙ + ⅐ + ⅛) + ⋯"},{"en":"Each group beats ½: (⅓ + ¼) > (¼ + ¼) = ½, and (⅕ + ⅙ + ⅐ + ⅛) > 4 × ⅛ = ½, and so on — each next group doubles in length but every term is at least the last one.","zh":"每组都大于 ½：(⅓+¼) > (¼+¼) = ½，(⅕+⅙+⅐+⅛) > 4×⅛ = ½，依此类推——每组项数翻倍，但每项都不小于该组最后一项。"},{"en":"So the series exceeds 1 + ½ + ½ + ½ + ⋯, whose partial sums grow without bound (comparison test).","zh":"故该级数大于 1 + ½ + ½ + ½ + ⋯，后者的部分和无限增大（比较判别法）。"}],"answer":{"en":"The harmonic series diverges, even though its terms tend to 0. ∎","zh":"调和级数发散，尽管其通项趋于 0。∎"},"check":{"type":"self"}},{"id":"E5","kind":"sample","category":"sums","difficulty":1,"source":"AoPS Ch. 24 · Example 24-5","title":{"en":"Example 24-5 · Evaluating a Σ sum","zh":"例题 24-5 · 计算 Σ 求和"},"statement":{"en":"Evaluate the sum Σₖ₌₃⁷ 2ᵏ.","zh":"计算求和 Σₖ₌₃⁷ 2ᵏ。"},"steps":[{"en":"The dummy variable k runs from 3 to 7; substitute each value: 2³, 2⁴, 2⁵, 2⁶, 2⁷.","zh":"哑变量 k 从 3 取到 7，逐个代入：2³, 2⁴, 2⁵, 2⁶, 2⁷。"},{"en":"These are 8, 16, 32, 64, 128.","zh":"即 8, 16, 32, 64, 128。"},{"en":"Add them: 8 + 16 + 32 + 64 + 128.","zh":"相加：8 + 16 + 32 + 64 + 128。"}],"answer":{"en":"248","zh":"248"},"check":{"type":"numbers","sets":[[248]]}},{"id":"E6","kind":"sample","category":"sums","difficulty":1,"source":"AoPS Ch. 24 · Example 24-6","title":{"en":"Example 24-6 · Writing a product with Π","zh":"例题 24-6 · 用 Π 写连乘"},"statement":{"en":"Write the expression (x − 1)(x − 2)(x − 3)(x − 4) in Π notation.","zh":"用 Π 记号表示表达式 (x − 1)(x − 2)(x − 3)(x − 4)。"},"steps":[{"en":"Π works exactly like Σ, but for products instead of sums.","zh":"Π 与 Σ 用法完全相同，只是用于连乘而非求和。"},{"en":"The factors are (x − k) as k runs from 1 to 4.","zh":"各因子为 (x − k)，其中 k 从 1 取到 4。"}],"answer":{"en":"(x − 1)(x − 2)(x − 3)(x − 4) = Πₖ₌₁⁴ (x − k)","zh":"(x − 1)(x − 2)(x − 3)(x − 4) = Πₖ₌₁⁴ (x − k)"},"check":{"type":"expr","groups":[["π","∏","pi","prod"],["x-k"]]}},{"id":"E7","kind":"sample","category":"proof","difficulty":3,"source":"AoPS Ch. 24 · Example 24-7","title":{"en":"Example 24-7 · A Fibonacci sum identity","zh":"例题 24-7 · 斐波那契求和恒等式"},"statement":{"en":"Prove that Fₙ₊₂ = Σᵢ₌₀ⁿ Fᵢ + 1, where Fₙ is the Fibonacci sequence with F₀ = F₁ = 1 and each later term the sum of the previous two.","zh":"证明 Fₙ₊₂ = Σᵢ₌₀ⁿ Fᵢ + 1，其中 Fₙ 为斐波那契数列：F₀ = F₁ = 1，其后每一项等于前两项之和。"},"steps":[{"en":"Use induction. Base case n = 0: F₂ = 2 and F₀ + 1 = 1 + 1 = 2. ✓","zh":"用数学归纳法。基础情形 n = 0：F₂ = 2，F₀ + 1 = 1 + 1 = 2。✓"},{"en":"Assume the identity holds for n = k − 1: Fₖ₊₁ = Σᵢ₌₀ᵏ⁻¹ Fᵢ + 1.","zh":"假设对 n = k − 1 成立：Fₖ₊₁ = Σᵢ₌₀ᵏ⁻¹ Fᵢ + 1。"},{"en":"Then Fₖ₊₂ = Fₖ + Fₖ₊₁ = Fₖ + (Σᵢ₌₀ᵏ⁻¹ Fᵢ + 1) = Σᵢ₌₀ᵏ Fᵢ + 1, using the induction hypothesis in the middle step.","zh":"则 Fₖ₊₂ = Fₖ + Fₖ₊₁ = Fₖ + (Σᵢ₌₀ᵏ⁻¹ Fᵢ + 1) = Σᵢ₌₀ᵏ Fᵢ + 1，中间一步用了归纳假设。"},{"en":"The identity holds for n = 0, and holding for k − 1 forces it for k; hence it holds for all n ≥ 0.","zh":"恒等式对 n = 0 成立，且对 k − 1 成立可推出对 k 成立；故对一切 n ≥ 0 成立。"}],"answer":{"en":"Fₙ₊₂ = Σᵢ₌₀ⁿ Fᵢ + 1 for all n ≥ 0. ∎","zh":"Fₙ₊₂ = Σᵢ₌₀ⁿ Fᵢ + 1 对一切 n ≥ 0 成立。∎"},"check":{"type":"self"}},{"id":"E8","kind":"sample","category":"geometric","difficulty":1,"source":"AoPS Ch. 24 · Example 24-8","title":{"en":"Example 24-8 · Two geometric means","zh":"例题 24-8 · 插入两个等比中项"},"statement":{"en":"Insert two geometric means between 2 and 16.","zh":"在 2 与 16 之间插入两个等比中项。"},"steps":[{"en":"We need x and y so that 2, x, y, 16 is a geometric sequence.","zh":"需要找 x、y 使 2, x, y, 16 成等比数列。"},{"en":"Then x = 2r, y = xr, and 16 = yr = 2r³, so r³ = 8 and r = 2.","zh":"则 x = 2r，y = xr，16 = yr = 2r³，故 r³ = 8，r = 2。"},{"en":"Hence x = 2 × 2 = 4 and y = 2x = 8.","zh":"故 x = 2×2 = 4，y = 2x = 8。"}],"answer":{"en":"4 and 8","zh":"4 和 8"},"check":{"type":"numbers","sets":[[4,8]]}},{"id":"X1","kind":"problem","category":"arithmetic","difficulty":1,"source":"AoPS Ch. 24 · Exercise 24-1","title":{"en":"Exercise 24-1 · Which are arithmetic?","zh":"练习 24-1 · 哪些是等差数列？"},"statement":{"en":"Which of the following are arithmetic sequences? i. 1, 2, 3, 4, 5, … ii. 1, 3, 6, 10, 15, … iii. 34, 41, 48, 55, 62, …","zh":"下列哪些是等差数列？i. 1, 2, 3, 4, 5, … ii. 1, 3, 6, 10, 15, … iii. 34, 41, 48, 55, 62, …"},"steps":[{"en":"Check consecutive differences. i: 1, 1, 1, 1 — constant, so arithmetic with d = 1.","zh":"看相邻项之差。i：1, 1, 1, 1——恒定，是等差数列，d = 1。"},{"en":"ii: differences are 2, 3, 4, 5 — not constant, so not arithmetic (these are the triangular numbers).","zh":"ii：差为 2, 3, 4, 5——不恒定，不是等差数列（这是三角数）。"},{"en":"iii: differences are 7, 7, 7, 7 — constant, so arithmetic with d = 7.","zh":"iii：差为 7, 7, 7, 7——恒定，是等差数列，d = 7。"}],"answer":{"en":"i and iii are arithmetic; ii is not","zh":"i 与 iii 是等差数列；ii 不是"},"check":{"type":"text","anyOf":["i,iii","i、iii","iandiii","i与iii","i和iii","1,3","1、3"]}},{"id":"X2","kind":"problem","category":"proof","difficulty":1,"source":"AoPS Ch. 24 · Exercise 24-2","title":{"en":"Exercise 24-2 · The average form of the sum","zh":"练习 24-2 · 求和公式的平均数形式"},"statement":{"en":"Show that the formula Sₙ = n⁄2 · (2a + (n − 1)d) is equivalent to Sum = (# terms ⁄ 2)(first term + last term).","zh":"证明公式 Sₙ = n⁄2·(2a + (n−1)d) 与“和 =（项数 ⁄ 2）×（首项 + 末项）”等价。"},"steps":[{"en":"The last term is tₙ = a + (n − 1)d.","zh":"末项为 tₙ = a + (n−1)d。"},{"en":"So first term + last term = a + [a + (n − 1)d] = 2a + (n − 1)d.","zh":"故首项 + 末项 = a + [a + (n−1)d] = 2a + (n−1)d。"},{"en":"Multiplying by (# terms)⁄2 = n⁄2 gives exactly n⁄2 · (2a + (n − 1)d) = Sₙ.","zh":"乘以（项数）⁄2 = n⁄2，正好得到 n⁄2·(2a + (n−1)d) = Sₙ。"}],"answer":{"en":"Sum = n⁄2 · (first + last) — the two formulas agree. ∎","zh":"和 = n⁄2·（首项 + 末项）——两公式一致。∎"},"check":{"type":"self"}},{"id":"X3","kind":"problem","category":"arithmetic","difficulty":1,"source":"AoPS Ch. 24 · Exercise 24-3","title":{"en":"Exercise 24-3 · Sum down to −10","zh":"练习 24-3 · 求和至 −10"},"statement":{"en":"Find the sum of 8 + 5 + 2 + ⋯ + (−10).","zh":"求 8 + 5 + 2 + ⋯ + (−10) 的和。"},"steps":[{"en":"Arithmetic with a = 8, d = −3. Find the number of terms: −10 = 8 + (n − 1)(−3) gives n − 1 = 6, so n = 7.","zh":"等差数列，a = 8，d = −3。求项数：−10 = 8 + (n−1)(−3) 得 n−1 = 6，故 n = 7。"},{"en":"Use Sum = n⁄2 · (first + last) = 7⁄2 · (8 + (−10)) = 7⁄2 × (−2).","zh":"用“和 = n⁄2·（首项+末项）”= 7⁄2·(8 + (−10)) = 7⁄2 × (−2)。"}],"answer":{"en":"−7","zh":"−7"},"check":{"type":"numbers","sets":[[-7]]}},{"id":"X4","kind":"problem","category":"arithmetic","difficulty":1,"source":"AoPS Ch. 24 · Exercise 24-4","title":{"en":"Exercise 24-4 · First 100 terms from −101","zh":"练习 24-4 · 从 −101 起的前 100 项"},"statement":{"en":"Find the sum of the first 100 terms of (−101) + (−99) + (−97) + ⋯","zh":"求 (−101) + (−99) + (−97) + ⋯ 的前 100 项之和。"},"steps":[{"en":"Arithmetic with a = −101 and d = 2, and n = 100.","zh":"等差数列，a = −101，d = 2，n = 100。"},{"en":"S₁₀₀ = 100⁄2 · (2(−101) + 99 × 2) = 50 × (−202 + 198) = 50 × (−4).","zh":"S₁₀₀ = 100⁄2·(2(−101) + 99×2) = 50 × (−202 + 198) = 50 × (−4)。"}],"answer":{"en":"−200","zh":"−200"},"check":{"type":"numbers","sets":[[-200]]}},{"id":"X5","kind":"problem","category":"arithmetic","difficulty":1,"source":"AoPS Ch. 24 · Exercise 24-5","title":{"en":"Exercise 24-5 · Sum of the first k integers","zh":"练习 24-5 · 前 k 个整数之和"},"statement":{"en":"Find the sum of the first k integers: 1 + 2 + ⋯ + k.","zh":"求前 k 个整数之和：1 + 2 + ⋯ + k。"},"steps":[{"en":"Arithmetic with a = 1, d = 1, last term k. Pair first with last: each pair sums to k + 1.","zh":"等差数列，a = 1，d = 1，末项 k。首尾配对：每对之和为 k + 1。"},{"en":"Sum = (# terms ⁄ 2)(first + last) = k⁄2 · (1 + k).","zh":"和 =（项数 ⁄ 2）×（首项 + 末项）= k⁄2·(1 + k)。"}],"answer":{"en":"k(k + 1) ⁄ 2","zh":"k(k + 1) ⁄ 2"},"check":{"type":"expr","groups":[["k(k+1)/2","(k+1)k/2","(k^2+k)/2"]]}},{"id":"X6","kind":"problem","category":"arithmetic","difficulty":1,"source":"AoPS Ch. 24 · Exercise 24-6","title":{"en":"Exercise 24-6 · The chessboard, counted arithmetically","zh":"练习 24-6 · 棋盘问题（等差版）"},"statement":{"en":"How many grains would the wise woman have had if she had asked for 1, 2, 3, 4, … grains on the 64 squares of the chessboard, rather than 1, 2, 4, 8, …?","zh":"如果智者要的不是 1, 2, 4, 8, …，而是棋盘 64 格上依次放 1, 2, 3, 4, … 粒麦子，她一共能得到多少粒？"},"steps":[{"en":"The total is 1 + 2 + ⋯ + 64, an arithmetic sum with 64 terms.","zh":"总数是 1 + 2 + ⋯ + 64，共 64 项的等差求和。"},{"en":"By Exercise 24-5 with k = 64: 64 × 65 ⁄ 2.","zh":"由练习 24-5 取 k = 64：64 × 65 ⁄ 2。"}],"answer":{"en":"2080 grains","zh":"2080 粒"},"check":{"type":"numbers","sets":[[2080]]}},{"id":"X7","kind":"problem","category":"geometric","difficulty":2,"source":"AoPS Ch. 24 · Exercise 24-7","title":{"en":"Exercise 24-7 · The chessboard wheat","zh":"练习 24-7 · 棋盘上的麦粒"},"statement":{"en":"What is the sum of the series 1 + 2 + 4 + ⋯ + 2ᵏ? How many grains of wheat did the wise woman ask for (1 grain on the first square, doubling up to the 64th)? If a loaf of bread requires a million grains of wheat, how many loaves could she make? Could the king pay her?","zh":"级数 1 + 2 + 4 + ⋯ + 2ᵏ 的和是多少？智者在棋盘上（第 1 格 1 粒，逐格翻倍，直到第 64 格）共要了多少粒麦子？若一条面包需要一百万粒麦子，她能做多少条面包？国王付得起吗？"},"steps":[{"en":"Geometric with a = 1, r = 2, and k + 1 terms: S = (1 − 2ᵏ⁺¹) ⁄ (1 − 2) = 2ᵏ⁺¹ − 1.","zh":"等比数列，a = 1，r = 2，共 k + 1 项：S = (1 − 2ᵏ⁺¹) ⁄ (1 − 2) = 2ᵏ⁺¹ − 1。"},{"en":"The 64th square holds 2⁶³ grains, so the total is 2⁶⁴ − 1 = 18,446,744,073,709,551,615 ≈ 1.8 × 10¹⁹ grains.","zh":"第 64 格有 2⁶³ 粒，总数是 2⁶⁴ − 1 = 18,446,744,073,709,551,615 ≈ 1.8 × 10¹⁹ 粒。"},{"en":"At a million grains per loaf: (2⁶⁴ − 1) ⁄ 10⁶ ≈ 1.8 × 10¹³ loaves — about 18 trillion.","zh":"每条面包一百万粒：(2⁶⁴ − 1) ⁄ 10⁶ ≈ 1.8 × 10¹³ 条——约 18 万亿条。"},{"en":"That is far more wheat than any kingdom could hold — the king could not pay.","zh":"这远远超过任何王国能有的麦子——国王根本付不起。"}],"answer":{"en":"2ᵏ⁺¹ − 1; 2⁶⁴ − 1 ≈ 1.8 × 10¹⁹ grains ≈ 1.8 × 10¹³ loaves; no, the king could not pay","zh":"2ᵏ⁺¹ − 1；2⁶⁴ − 1 ≈ 1.8 × 10¹⁹ 粒 ≈ 1.8 × 10¹³ 条面包；国王付不起"},"check":{"type":"numbers","sets":[[18446744073709552000]],"relTol":0.03,"hint":{"en":"Enter the total number of grains on the 64 squares (2⁶⁴ − 1).","zh":"输入 64 格上的麦粒总数（2⁶⁴ − 1）。"}}},{"id":"X8","kind":"problem","category":"proof","difficulty":2,"source":"AoPS Ch. 24 · Exercise 24-8","title":{"en":"Exercise 24-8 · A factorization from the sum formula","zh":"练习 24-8 · 由求和公式得到因式分解"},"statement":{"en":"Show how the geometric sum formula S = a(1 − rⁿ) ⁄ (1 − r) yields the polynomial factorization xᵏ − 1 = (x − 1)(xᵏ⁻¹ + xᵏ⁻² + ⋯ + x + 1).","zh":"说明等比求和公式 S = a(1 − rⁿ) ⁄ (1 − r) 如何给出多项式因式分解 xᵏ − 1 = (x − 1)(xᵏ⁻¹ + xᵏ⁻² + ⋯ + x + 1)。"},"steps":[{"en":"Apply the formula with a = 1, r = x, n = k: 1 + x + ⋯ + xᵏ⁻¹ = (1 − xᵏ) ⁄ (1 − x).","zh":"在公式中取 a = 1，r = x，n = k：1 + x + ⋯ + xᵏ⁻¹ = (1 − xᵏ) ⁄ (1 − x)。"},{"en":"Flip both signs on the right: (1 − xᵏ) ⁄ (1 − x) = (xᵏ − 1) ⁄ (x − 1).","zh":"右边分子分母同乘 −1：(1 − xᵏ) ⁄ (1 − x) = (xᵏ − 1) ⁄ (x − 1)。"},{"en":"Multiply both sides by (x − 1) to clear the denominator.","zh":"两边同乘 (x − 1) 去掉分母。"}],"answer":{"en":"xᵏ − 1 = (x − 1)(xᵏ⁻¹ + xᵏ⁻² + ⋯ + x + 1). ∎","zh":"xᵏ − 1 = (x − 1)(xᵏ⁻¹ + xᵏ⁻² + ⋯ + x + 1)。∎"},"check":{"type":"self"}},{"id":"X9","kind":"problem","category":"sums","difficulty":2,"source":"AoPS Ch. 24 · Exercise 24-9","title":{"en":"Exercise 24-9 · A convergent arithmetic series?","zh":"练习 24-9 · 收敛的等差级数？"},"statement":{"en":"Write an arithmetic series which is convergent.","zh":"写出一个收敛的等差级数。"},"steps":[{"en":"A convergent series must have terms tending to 0. The terms of an arithmetic series are a + (n − 1)d.","zh":"收敛级数的通项必须趋于 0。等差级数的通项是 a + (n−1)d。"},{"en":"If d ≠ 0 the terms grow without bound; if d = 0 the terms are constantly a, which tends to 0 only when a = 0.","zh":"若 d ≠ 0，通项无限增大；若 d = 0，通项恒为 a，只有 a = 0 时才趋于 0。"},{"en":"So the only possibility is a = 0 and d = 0.","zh":"故唯一可能是 a = 0 且 d = 0。"}],"answer":{"en":"0 + 0 + 0 + ⋯ — the only convergent arithmetic series (a = 0, d = 0)","zh":"0 + 0 + 0 + ⋯——唯一的收敛等差级数（a = 0，d = 0）"},"check":{"type":"text","anyOf":["0+0","a=0","0,0,0","零级数","全是0","全为0"]}},{"id":"X10","kind":"problem","category":"geometric","difficulty":2,"source":"AoPS Ch. 24 · Exercise 24-10","title":{"en":"Exercise 24-10 · The borderline cases r = ±1","zh":"练习 24-10 · 临界情形 r = ±1"},"statement":{"en":"What happens in the convergence discussion for geometric series if |r| = 1, that is, for r = 1 or r = −1?","zh":"在等比级数收敛性的讨论中，若 |r| = 1，即 r = 1 或 r = −1，会发生什么？"},"steps":[{"en":"r = 1: the series is a + a + a + ⋯ with partial sums na, which grow without bound (for a ≠ 0). Divergent.","zh":"r = 1：级数为 a + a + a + ⋯，部分和为 na，无限增大（a ≠ 0 时）。发散。"},{"en":"r = −1: the series is a − a + a − a + ⋯ with partial sums alternating a, 0, a, 0, … — they tend to no single value. Divergent.","zh":"r = −1：级数为 a − a + a − a + ⋯，部分和在 a, 0, a, 0, … 之间振荡，不趋于任何值。发散。"},{"en":"In both cases the terms fail to tend to 0, matching the first test for convergence.","zh":"两种情形下通项都不趋于 0，与收敛的首要判别一致。"}],"answer":{"en":"Both diverge: r = 1 grows steadily; r = −1 oscillates","zh":"两者都发散：r = 1 时稳步增大；r = −1 时振荡"},"check":{"type":"text","anyOf":["diverg","发散"]}},{"id":"X11","kind":"problem","category":"sums","difficulty":2,"source":"AoPS Ch. 24 · Exercise 24-11","title":{"en":"Exercise 24-11 · Write it in Σ notation","zh":"练习 24-11 · 用 Σ 记号表示"},"statement":{"en":"Write the following in Σ notation. i. 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 ii. 13 + 12½ + 12 + ⋯ + ½ iii. 1 − 4 + 9 − 16 + ⋯ − 64","zh":"用 Σ 记号表示下列各式。i. 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 ii. 13 + 12½ + 12 + ⋯ + ½ iii. 1 − 4 + 9 − 16 + ⋯ − 64"},"steps":[{"en":"i: eight copies of 1, so the term is constantly 1 and k runs 1 to 8: Σₖ₌₁⁸ 1.","zh":"i：8 个 1 相加，通项恒为 1，k 从 1 到 8：Σₖ₌₁⁸ 1。"},{"en":"ii: arithmetic from 13 down to ½ in steps of ½, which is 26 terms. The kth term is 13 − (k − 1)⁄2 = (29 − k)⁄2, so Σₖ₌₁²⁶ (29 − k)⁄2.","zh":"ii：从 13 到 ½、每次减 ½ 的等差数列，共 26 项。第 k 项为 13 − (k−1)⁄2 = (29−k)⁄2，故 Σₖ₌₁²⁶ (29−k)⁄2。"},{"en":"iii: squares 1², 2², …, 8² with alternating signs starting positive: the kth term is (−1)ᵏ⁺¹k², so Σₖ₌₁⁸ (−1)ᵏ⁺¹k².","zh":"iii：平方数 1², 2², …, 8²，正负交替且首项为正：第 k 项为 (−1)ᵏ⁺¹k²，故 Σₖ₌₁⁸ (−1)ᵏ⁺¹k²。"}],"answer":{"en":"i. Σₖ₌₁⁸ 1; ii. Σₖ₌₁²⁶ (29 − k)⁄2; iii. Σₖ₌₁⁸ (−1)ᵏ⁺¹k²","zh":"i. Σₖ₌₁⁸ 1；ii. Σₖ₌₁²⁶ (29 − k)⁄2；iii. Σₖ₌₁⁸ (−1)ᵏ⁺¹k²"},"check":{"type":"self"}},{"id":"X12","kind":"problem","category":"sums","difficulty":2,"source":"AoPS Ch. 24 · Exercise 24-12","title":{"en":"Exercise 24-12 · A double sum","zh":"练习 24-12 · 二重求和"},"statement":{"en":"Can you figure out what Σₖ₌₁⁴ ( Σⱼ₌₁⁴ kj ) must mean? What is its value?","zh":"你能弄清 Σₖ₌₁⁴ ( Σⱼ₌₁⁴ kj ) 的含义吗？它的值是多少？"},"steps":[{"en":"Work from the inside out: for fixed k, the inner sum runs j = 1 to 4 over kj, giving k(1 + 2 + 3 + 4) = 10k.","zh":"由内向外：固定 k，内层对 j = 1 到 4 求和，得 k(1 + 2 + 3 + 4) = 10k。"},{"en":"The outer sum then adds these for k = 1 to 4: 10 + 20 + 30 + 40.","zh":"外层再对 k = 1 到 4 求和：10 + 20 + 30 + 40。"}],"answer":{"en":"100","zh":"100"},"check":{"type":"numbers","sets":[[100]]}},{"id":"X13","kind":"problem","category":"sums","difficulty":3,"source":"AoPS Ch. 24 · Exercise 24-13","title":{"en":"Exercise 24-13 · A nastier double sum","zh":"练习 24-13 · 更难的二重求和"},"statement":{"en":"What if we made it Σₖ₌₁⁴ ( Σⱼ₌₁ᵏ kj )? Find its value.","zh":"若改成 Σₖ₌₁⁴ ( Σⱼ₌₁ᵏ kj ) 呢？求它的值。"},"steps":[{"en":"Now the inner limit depends on k: for fixed k, Σⱼ₌₁ᵏ kj = k(1 + 2 + ⋯ + k) = k · k(k + 1)⁄2.","zh":"现在内层上限依赖于 k：固定 k 时，Σⱼ₌₁ᵏ kj = k(1 + 2 + ⋯ + k) = k·k(k+1)⁄2。"},{"en":"Evaluate for k = 1, 2, 3, 4: 1 × 1 = 1; 2 × 3 = 6; 3 × 6 = 18; 4 × 10 = 40.","zh":"代入 k = 1, 2, 3, 4：1×1 = 1；2×3 = 6；3×6 = 18；4×10 = 40。"},{"en":"Add: 1 + 6 + 18 + 40.","zh":"相加：1 + 6 + 18 + 40。"}],"answer":{"en":"65","zh":"65"},"check":{"type":"numbers","sets":[[65]]}},{"id":"X14","kind":"problem","category":"mixed","difficulty":1,"source":"AoPS Ch. 24 · Exercise 24-14","title":{"en":"Exercise 24-14 · Sequence shorthand","zh":"练习 24-14 · 数列简记法"},"statement":{"en":"Write the following sequences in shorthand {nth term}. i. 10, 9, 8, 7, … ii. 1, 0.5, 0.25, 0.125, …","zh":"用简记法 {第 n 项} 写出下列数列。i. 10, 9, 8, 7, … ii. 1, 0.5, 0.25, 0.125, …"},"steps":[{"en":"i: the terms decrease by 1 from 10, so the nth term is 10 − (n − 1) = 11 − n.","zh":"i：从 10 起每次减 1，第 n 项为 10 − (n−1) = 11 − n。"},{"en":"ii: each term halves the previous one, so the nth term is (½)ⁿ⁻¹.","zh":"ii：每项是前项的一半，第 n 项为 (½)ⁿ⁻¹。"}],"answer":{"en":"i. {11 − n}; ii. {(½)ⁿ⁻¹}","zh":"i. {11 − n}；ii. {(½)ⁿ⁻¹}"},"check":{"type":"expr","groups":[["11-n"],["(1/2)^(n-1)","2^(1-n)","(0.5)^(n-1)","(½)ⁿ⁻¹"]]}},{"id":"X15","kind":"problem","category":"mixed","difficulty":1,"source":"AoPS Ch. 24 · Exercise 24-15","title":{"en":"Exercise 24-15 · First five terms","zh":"练习 24-15 · 写出前五项"},"statement":{"en":"Write the first five terms of the following sequences. i. {n(n + 1)} ii. {1⁄n!} iii. {n³}","zh":"写出下列数列的前五项。i. {n(n + 1)} ii. {1⁄n!} iii. {n³}"},"steps":[{"en":"i: substitute n = 1, …, 5 into n(n + 1): 2, 6, 12, 20, 30.","zh":"i：将 n = 1, …, 5 代入 n(n+1)：2, 6, 12, 20, 30。"},{"en":"ii: 1⁄1!, 1⁄2!, 1⁄3!, 1⁄4!, 1⁄5! with 1! = 1, 2! = 2, 3! = 6, 4! = 24, 5! = 120.","zh":"ii：1⁄1!, 1⁄2!, 1⁄3!, 1⁄4!, 1⁄5!，其中 1! = 1，2! = 2，3! = 6，4! = 24，5! = 120。"},{"en":"iii: cubes: 1³, 2³, 3³, 4³, 5³.","zh":"iii：立方数：1³, 2³, 3³, 4³, 5³。"}],"answer":{"en":"i. 2, 6, 12, 20, 30; ii. 1, ½, ⅙, 1⁄24, 1⁄120; iii. 1, 8, 27, 64, 125","zh":"i. 2, 6, 12, 20, 30；ii. 1, ½, ⅙, 1⁄24, 1⁄120；iii. 1, 8, 27, 64, 125"},"check":{"type":"numbers","sets":[[2,6,12,20,30,1,0.5,0.16666666666666666,0.041666666666666664,0.008333333333333333,1,8,27,64,125]],"hint":{"en":"Enter all 15 terms from parts i, ii and iii, separated by commas.","zh":"把 i、ii、iii 三部分共 15 个数全部输入，用逗号分隔。"}}},{"id":"X16","kind":"problem","category":"mixed","difficulty":1,"source":"AoPS Ch. 24 · Exercise 24-16","title":{"en":"Exercise 24-16 · Sum of the previous three","zh":"练习 24-16 · 前三项之和"},"statement":{"en":"Find the next few terms of a sequence whose first three terms are 1, and whose succeeding terms each equal the sum of the three previous terms.","zh":"某数列前三项都是 1，其后每一项等于前三项之和。求它的接下来几项。"},"steps":[{"en":"Fourth term: 1 + 1 + 1 = 3.","zh":"第四项：1 + 1 + 1 = 3。"},{"en":"Fifth term: 1 + 1 + 3 = 5. Sixth term: 1 + 3 + 5 = 9.","zh":"第五项：1 + 1 + 3 = 5。第六项：1 + 3 + 5 = 9。"},{"en":"Seventh term: 3 + 5 + 9 = 17 — a Fibonacci-style recursion with a three-term memory.","zh":"第七项：3 + 5 + 9 = 17——这是记忆三项的斐波那契式递推。"}],"answer":{"en":"1, 1, 1, 3, 5, 9, 17, …","zh":"1, 1, 1, 3, 5, 9, 17, …"},"check":{"type":"numbers","sets":[[3,5,9,17],[1,1,1,3,5,9,17]],"hint":{"en":"Enter the terms after 1, 1, 1 — or the whole sequence.","zh":"输入 1, 1, 1 之后的项——或整个数列。"}}},{"id":"X17","kind":"problem","category":"mixed","difficulty":1,"source":"AoPS Ch. 24 · Exercise 24-17","title":{"en":"Exercise 24-17 · Recursions for the classics","zh":"练习 24-17 · 经典数列的递推式"},"statement":{"en":"Find recursive representations for arithmetic and geometric sequences. What is the first term? What is the rule which gives each term from those preceding?","zh":"写出等差数列与等比数列的递推表示：首项是什么？由前项得到后项的规则是什么？"},"steps":[{"en":"Arithmetic: each term adds the constant difference d to the previous term.","zh":"等差：每一项等于前项加上固定公差 d。"},{"en":"Geometric: each term multiplies the previous term by the constant ratio r.","zh":"等比：每一项等于前项乘以固定公比 r。"},{"en":"Both recursions need the first term a to get started.","zh":"两种递推都需要首项 a 才能启动。"}],"answer":{"en":"Arithmetic: t₁ = a, tₙ = tₙ₋₁ + d. Geometric: t₁ = a, tₙ = r · tₙ₋₁","zh":"等差：t₁ = a，tₙ = tₙ₋₁ + d。等比：t₁ = a，tₙ = r·tₙ₋₁"},"check":{"type":"expr","groups":[["tn-1+d","an-1+d"],["rtn-1","tn-1r","ran-1","an-1r"]]}},{"id":"X18","kind":"problem","category":"arithmetic","difficulty":1,"source":"AoPS Ch. 24 · Exercise 24-18","title":{"en":"Exercise 24-18 · Three arithmetic means","zh":"练习 24-18 · 三个等差中项"},"statement":{"en":"Insert three arithmetic means between 3 and 4.","zh":"在 3 与 4 之间插入三个等差中项。"},"steps":[{"en":"We need x, y, z with 3, x, y, z, 4 arithmetic — five terms spanning a gap of 1 in four equal steps.","zh":"需要 x, y, z 使 3, x, y, z, 4 成等差数列——共五项，总差距 1 分成四等份。"},{"en":"So d = (4 − 3) ⁄ 4 = ¼, and the means are 3 + ¼, 3 + 2⁄4, 3 + ¾.","zh":"故 d = (4−3) ⁄ 4 = ¼，中项为 3 + ¼, 3 + 2⁄4, 3 + ¾。"}],"answer":{"en":"3¼, 3½, 3¾ (13⁄4, 7⁄2, 15⁄4)","zh":"3¼, 3½, 3¾（13⁄4, 7⁄2, 15⁄4）"},"check":{"type":"numbers","sets":[[3.25,3.5,3.75]]}},{"id":"X19","kind":"problem","category":"proof","difficulty":2,"source":"AoPS Ch. 24 · Exercise 24-19","title":{"en":"Exercise 24-19 · Geometric mean of the neighbors","zh":"练习 24-19 · 相邻项的等比中项"},"statement":{"en":"Given that the geometric mean of two numbers x and y is √(xy), prove that each term in a geometric sequence is the geometric mean of its nearest neighbors.","zh":"已知两数 x、y 的等比中项为 √(xy)，证明等比数列的每一项都是其相邻两项的等比中项。"},"steps":[{"en":"Three consecutive terms of a geometric sequence are arⁿ⁻¹, arⁿ, arⁿ⁺¹.","zh":"等比数列的连续三项为 arⁿ⁻¹, arⁿ, arⁿ⁺¹。"},{"en":"The product of the neighbors is arⁿ⁻¹ × arⁿ⁺¹ = a²r²ⁿ = (arⁿ)².","zh":"相邻两项之积为 arⁿ⁻¹ × arⁿ⁺¹ = a²r²ⁿ = (arⁿ)²。"},{"en":"Taking the square root gives arⁿ — exactly the middle term (for positive terms).","zh":"开平方得 arⁿ——正是中间项（各项为正时）。"}],"answer":{"en":"√(arⁿ⁻¹ · arⁿ⁺¹) = arⁿ. ∎","zh":"√(arⁿ⁻¹ · arⁿ⁺¹) = arⁿ。∎"},"check":{"type":"self"}},{"id":"X20","kind":"problem","category":"geometric","difficulty":2,"source":"AoPS Ch. 24 · Exercise 24-20","title":{"en":"Exercise 24-20 · Three geometric means","zh":"练习 24-20 · 三个等比中项"},"statement":{"en":"Insert three geometric means between 3 and 4.","zh":"在 3 与 4 之间插入三个等比中项。"},"steps":[{"en":"We need a five-term geometric sequence 3, 3r, 3r², 3r³, 4, so 3r⁴ = 4 and r⁴ = 4⁄3.","zh":"需要五项等比数列 3, 3r, 3r², 3r³, 4，故 3r⁴ = 4，r⁴ = 4⁄3。"},{"en":"So r = ∜(4⁄3) (positive, since the sequence increases), and the means are 3r, 3r², 3r³.","zh":"故 r = ∜(4⁄3)（数列递增，取正值），中项为 3r, 3r², 3r³。"},{"en":"Note 3r² = 3√(4⁄3) = √12 = 2√3 ≈ 3.46, sitting between 3∜(4⁄3) ≈ 3.22 and 3r³ ≈ 3.71.","zh":"注意 3r² = 3√(4⁄3) = √12 = 2√3 ≈ 3.46，位于 3∜(4⁄3) ≈ 3.22 与 3r³ ≈ 3.71 之间。"}],"answer":{"en":"3∜(4⁄3), 2√3, 3∜(64⁄27) (≈ 3.22, 3.46, 3.71)","zh":"3∜(4⁄3), 2√3, 3∜(64⁄27)（≈ 3.22, 3.46, 3.71）"},"check":{"type":"numbers","sets":[[3.2237097954706257,3.4641016151377544,3.7224194364083987]]}},{"id":"P434","kind":"contest","category":"arithmetic","difficulty":2,"source":"MAΘ 1991","title":{"en":"Problem 434 · The sixth term","zh":"竞赛题 434 · 第六项"},"statement":{"en":"What is the sixth term of the arithmetic sequence whose 31st and 73rd terms are 18 and 46, respectively? (MAΘ 1991)","zh":"某等差数列的第 31 项与第 73 项分别为 18 与 46。求它的第六项。(MAΘ 1991)"},"steps":[{"en":"Going from term 31 to term 73 adds 42 differences: 42d = 46 − 18 = 28, so d = 2⁄3.","zh":"从第 31 项到第 73 项增加了 42 个公差：42d = 46 − 18 = 28，故 d = 2⁄3。"},{"en":"The sixth term is 25 steps below the 31st: t₆ = 18 − 25 × (2⁄3) = 18 − 50⁄3.","zh":"第六项比第 31 项低 25 步：t₆ = 18 − 25 × (2⁄3) = 18 − 50⁄3。"}],"answer":{"en":"4 ⁄ 3","zh":"4 ⁄ 3"},"check":{"type":"numbers","sets":[[1.3333333333333333]]}},{"id":"P435","kind":"contest","category":"geometric","difficulty":2,"source":"MAΘ 1992","title":{"en":"Problem 435 · The fourth term","zh":"竞赛题 435 · 第四项"},"statement":{"en":"The second term of a geometric sequence is 4 and the sixth term is 16. Find the fourth term if the ratio of consecutive terms is a real number. (MAΘ 1992)","zh":"某等比数列的第二项是 4，第六项是 16。若公比为实数，求第四项。(MAΘ 1992)"},"steps":[{"en":"From term 2 to term 6 multiplies by r four times: r⁴ = 16 ⁄ 4 = 4.","zh":"从第 2 项到第 6 项共乘了四次 r：r⁴ = 16 ⁄ 4 = 4。"},{"en":"The fourth term is the geometric mean of the second and sixth: t₄ = √(4 × 16) = 8 (r real gives r² = 2, so t₄ = 4r² = 8).","zh":"第四项是第二项与第六项的等比中项：t₄ = √(4 × 16) = 8（r 为实数给出 r² = 2，故 t₄ = 4r² = 8）。"}],"answer":{"en":"8","zh":"8"},"check":{"type":"numbers","sets":[[8]]}},{"id":"P436","kind":"contest","category":"sums","difficulty":2,"source":"Mandelbrot #1","title":{"en":"Problem 436 · Split the infinite sum","zh":"竞赛题 436 · 拆分无穷级数"},"statement":{"en":"Evaluate Σₙ₌₀^∞ (3ⁿ + 5ⁿ) ⁄ 8ⁿ. (Mandelbrot #1)","zh":"计算 Σₙ₌₀^∞ (3ⁿ + 5ⁿ) ⁄ 8ⁿ。(Mandelbrot #1)"},"steps":[{"en":"Split the fraction: (3ⁿ + 5ⁿ) ⁄ 8ⁿ = (3⁄8)ⁿ + (5⁄8)ⁿ.","zh":"拆分分式：(3ⁿ + 5ⁿ) ⁄ 8ⁿ = (3⁄8)ⁿ + (5⁄8)ⁿ。"},{"en":"Sum each geometric series from n = 0: Σ (3⁄8)ⁿ = 1 ⁄ (1 − 3⁄8) = 8⁄5, and Σ (5⁄8)ⁿ = 1 ⁄ (1 − 5⁄8) = 8⁄3.","zh":"分别对两个等比级数从 n = 0 求和：Σ (3⁄8)ⁿ = 1 ⁄ (1 − 3⁄8) = 8⁄5，Σ (5⁄8)ⁿ = 1 ⁄ (1 − 5⁄8) = 8⁄3。"},{"en":"Total: 8⁄5 + 8⁄3 = 24⁄15 + 40⁄15.","zh":"总和：8⁄5 + 8⁄3 = 24⁄15 + 40⁄15。"}],"answer":{"en":"64 ⁄ 15","zh":"64 ⁄ 15"},"check":{"type":"numbers","sets":[[4.266666666666667]]}},{"id":"P437","kind":"contest","category":"sums","difficulty":1,"source":"Mandelbrot #1","title":{"en":"Problem 437 · Powers summing to 4","zh":"竞赛题 437 · 幂级数和为 4"},"statement":{"en":"For what value of x does 1 + x + x² + x³ + x⁴ + ⋯ = 4? (Mandelbrot #1)","zh":"当 x 取何值时，1 + x + x² + x³ + x⁴ + ⋯ = 4？(Mandelbrot #1)"},"steps":[{"en":"This is a geometric series with a = 1 and r = x. It converges only for |x| < 1, with sum 1 ⁄ (1 − x).","zh":"这是 a = 1、r = x 的等比级数，仅当 |x| < 1 时收敛，和为 1 ⁄ (1 − x)。"},{"en":"Set 1 ⁄ (1 − x) = 4, so 1 − x = ¼.","zh":"令 1 ⁄ (1 − x) = 4，得 1 − x = ¼。"}],"answer":{"en":"x = 3 ⁄ 4","zh":"x = 3 ⁄ 4"},"check":{"type":"numbers","sets":[[0.75]]}},{"id":"P438","kind":"contest","category":"arithmetic","difficulty":1,"source":"Mandelbrot #3","title":{"en":"Problem 438 · Forty terms from −59","zh":"竞赛题 438 · 从 −59 起的四十项"},"statement":{"en":"Find the sum of the first forty terms of the series (−59) + (−56) + (−53) + ⋯ (Mandelbrot #3)","zh":"求级数 (−59) + (−56) + (−53) + ⋯ 的前四十项之和。(Mandelbrot #3)"},"steps":[{"en":"Arithmetic with a = −59 and d = 3; n = 40.","zh":"等差数列，a = −59，d = 3；n = 40。"},{"en":"S₄₀ = 40⁄2 · (2(−59) + 39 × 3) = 20 × (−118 + 117) = 20 × (−1).","zh":"S₄₀ = 40⁄2·(2(−59) + 39×3) = 20 × (−118 + 117) = 20 × (−1)。"}],"answer":{"en":"−20","zh":"−20"},"check":{"type":"numbers","sets":[[-20]]}},{"id":"P439","kind":"contest","category":"geometric","difficulty":2,"source":"AHSME 1950","title":{"en":"Problem 439 · Five means up to 5832","zh":"竞赛题 439 · 到 5832 的五个中项"},"statement":{"en":"If five geometric means are inserted between 8 and 5832, find the fifth term in the geometric sequence thus formed by the seven numbers. (AHSME 1950)","zh":"在 8 与 5832 之间插入五个等比中项，求所得七个数组成的等比数列的第五项。(AHSME 1950)"},"steps":[{"en":"The seven numbers form a geometric sequence with first term 8 and seventh term 5832, so r⁶ = 5832 ⁄ 8 = 729.","zh":"七个数成等比数列，首项 8，第七项 5832，故 r⁶ = 5832 ⁄ 8 = 729。"},{"en":"Since 729 = 3⁶, r = 3. The terms are 8, 24, 72, 216, 648, 1944, 5832.","zh":"因 729 = 3⁶，故 r = 3。各项为 8, 24, 72, 216, 648, 1944, 5832。"}],"answer":{"en":"648","zh":"648"},"check":{"type":"numbers","sets":[[648]]}},{"id":"P440","kind":"contest","category":"sums","difficulty":3,"source":"AHSME 1950","title":{"en":"Problem 440 · Alternating numerators over 7","zh":"竞赛题 440 · 分子交替的分母 7 级数"},"statement":{"en":"Find the sum to infinity of 1⁄7 + 2⁄7² + 1⁄7³ + 2⁄7⁴ + ⋯ (AHSME 1950)","zh":"求 1⁄7 + 2⁄7² + 1⁄7³ + 2⁄7⁴ + ⋯ 的无穷和。(AHSME 1950)"},"steps":[{"en":"Split into two geometric series by position. Odd-position terms: 1⁄7 + 1⁄7³ + ⋯ with ratio 1⁄49, summing to (1⁄7) ⁄ (1 − 1⁄49) = 7⁄48.","zh":"按位置拆成两个等比级数。奇数位项：1⁄7 + 1⁄7³ + ⋯，公比 1⁄49，和为 (1⁄7) ⁄ (1 − 1⁄49) = 7⁄48。"},{"en":"Even-position terms: 2⁄7² + 2⁄7⁴ + ⋯ with ratio 1⁄49, summing to (2⁄49) ⁄ (1 − 1⁄49) = 2⁄48 = 1⁄24.","zh":"偶数位项：2⁄7² + 2⁄7⁴ + ⋯，公比 1⁄49，和为 (2⁄49) ⁄ (1 − 1⁄49) = 2⁄48 = 1⁄24。"},{"en":"Add: 7⁄48 + 2⁄48 = 9⁄48.","zh":"相加：7⁄48 + 2⁄48 = 9⁄48。"}],"answer":{"en":"3 ⁄ 16","zh":"3 ⁄ 16"},"check":{"type":"numbers","sets":[[0.1875]]}},{"id":"P441","kind":"contest","category":"sums","difficulty":2,"source":"Mandelbrot #1","title":{"en":"Problem 441 · Integers in rows","zh":"竞赛题 441 · 分行写的整数"},"statement":{"en":"A man writes 1 on the first line of his paper, then writes 2 and 3 on the second line, then 4, 5, and 6 on the third, and continues so that on any line n he writes the first n integers following the last integer on line n − 1. What is the sum of the first and last integers on line 17? (Mandelbrot #1)","zh":"某人在纸上第一行写 1，第二行写 2、3，第三行写 4、5、6，依此类推：第 n 行写紧接第 n − 1 行最后一个整数之后的 n 个整数。求第 17 行第一个与最后一个整数之和。(Mandelbrot #1)"},"steps":[{"en":"Before line 17, the lines hold 1 + 2 + ⋯ + 16 = 136 integers, so line 17 starts at 137.","zh":"第 17 行之前共写了 1 + 2 + ⋯ + 16 = 136 个整数，故第 17 行从 137 开始。"},{"en":"Line 17 has 17 integers, so its last integer is 137 + 16 = 153.","zh":"第 17 行有 17 个整数，最后一个是 137 + 16 = 153。"},{"en":"Sum: 137 + 153.","zh":"求和：137 + 153。"}],"answer":{"en":"290","zh":"290"},"check":{"type":"numbers","sets":[[290]]}},{"id":"P442","kind":"contest","category":"geometric","difficulty":2,"source":"MATHCOUNTS 1992","title":{"en":"Problem 442 · Seven times the first term","zh":"竞赛题 442 · 首项的七倍"},"statement":{"en":"The sum of the first three terms of a geometric sequence of positive integers is equal to seven times the first term, and the sum of the first four terms is 45. What is the first term of the sequence? (MATHCOUNTS 1992)","zh":"某正整数等比数列的前三项之和等于首项的七倍，前四项之和为 45。求该数列的首项。(MATHCOUNTS 1992)"},"steps":[{"en":"Divide the first condition by a: 1 + r + r² = 7, so r² + r − 6 = 0 = (r + 3)(r − 2).","zh":"第一条件两边除以 a：1 + r + r² = 7，即 r² + r − 6 = 0 = (r + 3)(r − 2)。"},{"en":"Positive integers force r = 2 (r = −3 is rejected).","zh":"正整数要求 r = 2（r = −3 舍去）。"},{"en":"Then S₄ = a(1 + 2 + 4 + 8) = 15a = 45.","zh":"于是 S₄ = a(1 + 2 + 4 + 8) = 15a = 45。"}],"answer":{"en":"a = 3","zh":"a = 3"},"check":{"type":"numbers","sets":[[3]]}},{"id":"P443","kind":"contest","category":"arithmetic","difficulty":1,"source":"MATHCOUNTS 1992","title":{"en":"Problem 443 · The block wall","zh":"竞赛题 443 · 砖墙"},"statement":{"en":"A wall has been built in such a way that the top row contains one block, the next lower row contains 3 blocks, the next lower row contains 5 blocks, and so on, increasing by two blocks in each row. How many rows high is the wall if the total number of blocks used was 900? (MATHCOUNTS 1992)","zh":"一堵墙最上面一行有 1 块砖，下一行 3 块，再下一行 5 块，依此类推，每行比上一行多 2 块。若总共用了 900 块砖，这堵墙有多少行？(MATHCOUNTS 1992)"},"steps":[{"en":"The total for n rows is the arithmetic sum 1 + 3 + 5 + ⋯ + (2n − 1) = n⁄2 · (1 + 2n − 1) = n².","zh":"n 行的总数是等差和 1 + 3 + 5 + ⋯ + (2n − 1) = n⁄2·(1 + 2n − 1) = n²。"},{"en":"Set n² = 900.","zh":"令 n² = 900。"}],"answer":{"en":"30 rows","zh":"30 行"},"check":{"type":"numbers","sets":[[30]]}},{"id":"P444","kind":"contest","category":"mixed","difficulty":3,"source":"AHSME 1955","title":{"en":"Problem 444 · Adding two sequences","zh":"竞赛题 444 · 两数列逐项相加"},"statement":{"en":"Given a geometric sequence with first term and common ratio both not 0, and an arithmetic sequence with first term 0, a third sequence 1, 1, 2, … is formed by adding corresponding terms of the two given sequences. Find the sum of the first ten terms of the third sequence. (AHSME 1955)","zh":"一个等比数列（首项与公比均不为 0）与一个首项为 0 的等差数列逐项相加，得到第三个数列 1, 1, 2, …。求第三个数列的前十项之和。(AHSME 1955)"},"steps":[{"en":"Let the geometric sequence be a, ar, ar², … and the arithmetic one 0, d, 2d, …. First terms: a + 0 = 1, so a = 1.","zh":"设等比数列为 a, ar, ar², …，等差数列为 0, d, 2d, …。首项：a + 0 = 1，故 a = 1。"},{"en":"Next terms: ar + d = 1 and ar² + 2d = 2. Subtracting twice the first from the second: ar² − 2ar = 0, so r = 2, and then d = 1 − 2 = −1.","zh":"接下来：ar + d = 1，ar² + 2d = 2。第二式减去第一式的两倍：ar² − 2ar = 0，得 r = 2，进而 d = 1 − 2 = −1。"},{"en":"The third sequence has nth term 2ⁿ⁻¹ − (n − 1): 1, 1, 2, 5, 12, …","zh":"第三个数列第 n 项为 2ⁿ⁻¹ − (n − 1)：1, 1, 2, 5, 12, …"},{"en":"Sum of ten terms: (1 + 2 + ⋯ + 2⁹) − (0 + 1 + ⋯ + 9) = (2¹⁰ − 1) − 45 = 1023 − 45.","zh":"前十项和：(1 + 2 + ⋯ + 2⁹) − (0 + 1 + ⋯ + 9) = (2¹⁰ − 1) − 45 = 1023 − 45。"}],"answer":{"en":"978","zh":"978"},"check":{"type":"numbers","sets":[[978]]}},{"id":"P445","kind":"contest","category":"sums","difficulty":3,"source":"AHSME 1959","title":{"en":"Problem 445 · The +, −, − pattern","zh":"竞赛题 445 · +, −, − 的符号规律"},"statement":{"en":"Find the sum of the infinite series 1 − 1⁄2 − 1⁄4 + 1⁄8 − 1⁄16 − 1⁄32 + 1⁄64 − 1⁄128 − ⋯ (AHSME 1959)","zh":"求无穷级数 1 − 1⁄2 − 1⁄4 + 1⁄8 − 1⁄16 − 1⁄32 + 1⁄64 − 1⁄128 − ⋯ 的和。(AHSME 1959)"},"steps":[{"en":"The magnitudes are powers of ½, and the signs repeat with period 3: +, −, −.","zh":"各项绝对值是 ½ 的幂，符号以 3 为周期重复：+, −, −。"},{"en":"Group in threes: each block is (1 − ½ − ¼) × (1⁄8)ᵏ = ¼ × (1⁄8)ᵏ for k = 0, 1, 2, …","zh":"三个一组：每组为 (1 − ½ − ¼) × (1⁄8)ᵏ = ¼ × (1⁄8)ᵏ，k = 0, 1, 2, …"},{"en":"So the sum is geometric: ¼ ⁄ (1 − 1⁄8) = ¼ × 8⁄7.","zh":"故总和为等比级数：¼ ⁄ (1 − 1⁄8) = ¼ × 8⁄7。"}],"answer":{"en":"2 ⁄ 7","zh":"2 ⁄ 7"},"check":{"type":"numbers","sets":[[0.2857142857142857]]}},{"id":"P446","kind":"contest","category":"arithmetic","difficulty":3,"source":"AHSME 1961","title":{"en":"Problem 446 · Thirty-one books","zh":"竞赛题 446 · 三十一本书"},"statement":{"en":"Thirty-one books are arranged from left to right in order of increasing prices. The price of each book differs by $2 from that of each adjacent book. For the price of the book at the extreme right a customer can buy the middle book and an adjacent one. Is the adjacent book to the right or left of the middle book? (AHSME 1961)","zh":"三十一本书从左到右按价格递增排列，相邻两本书的价格相差 2 美元。用最右边那本书的价格，恰好可以买下中间那本书和与它相邻的一本。问：相邻的那本在中间书的右边还是左边？(AHSME 1961)"},"steps":[{"en":"Prices form an arithmetic sequence with d = 2. The middle book is the 16th; call its price p. The rightmost (31st) costs p + 15 × 2 = p + 30.","zh":"价格成等差数列，d = 2。中间书是第 16 本，设价格为 p。最右（第 31 本）价格为 p + 15 × 2 = p + 30。"},{"en":"Try the right neighbor: p + (p + 2) = p + 30 gives p = 28. But then the leftmost book costs p − 30 = −2 dollars — impossible.","zh":"试右邻：p + (p + 2) = p + 30 得 p = 28。但此时最左边的书价格为 p − 30 = −2 美元——不可能。"},{"en":"Try the left neighbor: p + (p − 2) = p + 30 gives p = 32, and the leftmost book costs 32 − 30 = 2 dollars. Consistent!","zh":"试左邻：p + (p − 2) = p + 30 得 p = 32，最左边的书价格为 32 − 30 = 2 美元。合理！"}],"answer":{"en":"To the left of the middle book","zh":"在中间书的左边"},"check":{"type":"text","anyOf":["left","左"],"noneOf":["right","右"]}},{"id":"P447","kind":"contest","category":"sums","difficulty":3,"source":"AHSME 1967","title":{"en":"Problem 447 · Sums of growing sets","zh":"竞赛题 447 · 递增集合的元素和"},"statement":{"en":"Consider the sets of consecutive integers {1}, {2, 3}, {4, 5, 6}, {7, 8, 9, 10}, …, where each set contains one more element than the preceding one, and where the first element of each set is one more than the last element of the preceding set. Let Sₙ be the sum of the elements in the nth set. Find S₂₁. (AHSME 1967)","zh":"考虑连续整数集合 {1}, {2, 3}, {4, 5, 6}, {7, 8, 9, 10}, …，每个集合比前一个多一个元素，且每个集合的首元素比前一集合的末元素大 1。记 Sₙ 为第 n 个集合中元素之和。求 S₂₁。(AHSME 1967)"},"steps":[{"en":"Set n has n elements. Before it come 1 + 2 + ⋯ + (n − 1) = n(n − 1)⁄2 integers, so it runs from n(n − 1)⁄2 + 1 to n(n + 1)⁄2.","zh":"第 n 个集合有 n 个元素。它之前共有 1 + 2 + ⋯ + (n − 1) = n(n−1)⁄2 个整数，故它从 n(n−1)⁄2 + 1 到 n(n+1)⁄2。"},{"en":"Its sum is (number of terms ⁄ 2)(first + last) = n⁄2 · (n² + 1). Check: S₂ = 2⁄2 × 5 = 5 = 2 + 3. ✓","zh":"其和为（项数 ⁄ 2）×（首 + 末）= n⁄2·(n² + 1)。验证：S₂ = 2⁄2 × 5 = 5 = 2 + 3。✓"},{"en":"For n = 21: S₂₁ = 21⁄2 × (441 + 1) = 21 × 221.","zh":"取 n = 21：S₂₁ = 21⁄2 × (441 + 1) = 21 × 221。"}],"answer":{"en":"4641","zh":"4641"},"check":{"type":"numbers","sets":[[4641]]}},{"id":"P448","kind":"contest","category":"arithmetic","difficulty":2,"source":"MAΘ 1987","title":{"en":"Problem 448 · From Sₙ back to tᵣ","zh":"竞赛题 448 · 由 Sₙ 求 tᵣ"},"statement":{"en":"For every n the sum of n terms of an arithmetic progression is 2n + 3n². What is the rth term of the sequence in terms of r? (MAΘ 1987)","zh":"某等差数列前 n 项之和对一切 n 均为 2n + 3n²。求该数列的第 r 项（用 r 表示）。(MAΘ 1987)"},"steps":[{"en":"The rth term is what the sum gains at step r: tᵣ = Sᵣ − Sᵣ₋₁.","zh":"第 r 项是求和在第 r 步的增量：tᵣ = Sᵣ − Sᵣ₋₁。"},{"en":"Sᵣ − Sᵣ₋₁ = (2r + 3r²) − (2(r − 1) + 3(r − 1)²) = 2 + 3(2r − 1).","zh":"Sᵣ − Sᵣ₋₁ = (2r + 3r²) − (2(r−1) + 3(r−1)²) = 2 + 3(2r − 1)。"}],"answer":{"en":"tᵣ = 6r − 1","zh":"tᵣ = 6r − 1"},"check":{"type":"expr","groups":[["6r-1"]]}},{"id":"P449","kind":"contest","category":"sums","difficulty":2,"source":"MAΘ 1991","title":{"en":"Problem 449 · Odds over evens","zh":"竞赛题 449 · 奇数和比偶数和"},"statement":{"en":"Simplify (1 + 3 + 5 + ⋯ + 199) ⁄ (2 + 4 + 6 + ⋯ + 200). (MAΘ 1991)","zh":"化简 (1 + 3 + 5 + ⋯ + 199) ⁄ (2 + 4 + 6 + ⋯ + 200)。(MAΘ 1991)"},"steps":[{"en":"Numerator: 100 odd numbers, sum = 100⁄2 × (1 + 199) = 50 × 200 = 10000 (= 100²).","zh":"分子：100 个奇数，和 = 100⁄2 × (1 + 199) = 50 × 200 = 10000（= 100²）。"},{"en":"Denominator: 2 × (1 + 2 + ⋯ + 100) = 2 × 5050 = 10100.","zh":"分母：2 × (1 + 2 + ⋯ + 100) = 2 × 5050 = 10100。"},{"en":"Ratio: 10000 ⁄ 10100, reduced by dividing by 100.","zh":"比值：10000 ⁄ 10100，分子分母同除以 100。"}],"answer":{"en":"100 ⁄ 101","zh":"100 ⁄ 101"},"check":{"type":"numbers","sets":[[0.9900990099009901]]}},{"id":"P450","kind":"contest","category":"sums","difficulty":1,"source":"MAΘ 1991","title":{"en":"Problem 450 · Powers of −½ in Σ form","zh":"竞赛题 450 · 用 Σ 写交错和"},"statement":{"en":"Write the following sum in summation notation: 32 − 16 + 8 − 4 + 2 − 1. (MAΘ 1991)","zh":"用求和记号表示下式：32 − 16 + 8 − 4 + 2 − 1。(MAΘ 1991)"},"steps":[{"en":"Each term is −½ times the previous one: a geometric sequence with first term 32 and ratio −½.","zh":"每一项是前项的 −½ 倍：首项 32、公比 −½ 的等比数列。"},{"en":"There are 6 terms, so the kth term (k = 1, …, 6) is 32(−½)ᵏ⁻¹.","zh":"共 6 项，第 k 项（k = 1, …, 6）为 32(−½)ᵏ⁻¹。"}],"answer":{"en":"Σₖ₌₁⁶ 32(−½)ᵏ⁻¹","zh":"Σₖ₌₁⁶ 32(−½)ᵏ⁻¹"},"check":{"type":"expr","groups":[["σ","∑","sum"],["32"],["-1/2","-0.5"],["k-1"]]}},{"id":"P451","kind":"contest","category":"arithmetic","difficulty":1,"source":"MAΘ 1990","title":{"en":"Problem 451 · Odd integers between 10 and 50","zh":"竞赛题 451 · 10 与 50 之间的奇数"},"statement":{"en":"Find the sum of the odd integers between 10 and 50. (MAΘ 1990)","zh":"求 10 与 50 之间所有奇数之和。(MAΘ 1990)"},"steps":[{"en":"The odd integers are 11, 13, …, 49: arithmetic with a = 11, d = 2.","zh":"这些奇数是 11, 13, …, 49：等差数列，a = 11，d = 2。"},{"en":"Number of terms: (49 − 11)⁄2 + 1 = 20. Sum = 20⁄2 × (11 + 49) = 10 × 60.","zh":"项数：(49 − 11)⁄2 + 1 = 20。和 = 20⁄2 × (11 + 49) = 10 × 60。"}],"answer":{"en":"600","zh":"600"},"check":{"type":"numbers","sets":[[600]]}},{"id":"P452","kind":"contest","category":"arithmetic","difficulty":1,"source":"MAΘ 1990","title":{"en":"Problem 452 · Make it arithmetic","zh":"竞赛题 452 · 使成等差数列"},"statement":{"en":"Find x so that the sequence 4x − 1, 2x + 2, and 2x − 3 is an arithmetic progression. (MAΘ 1990)","zh":"求 x，使数列 4x − 1, 2x + 2, 2x − 3 成等差数列。(MAΘ 1990)"},"steps":[{"en":"In an arithmetic progression the middle term is the average of its neighbors: (2x + 2) × 2 = (4x − 1) + (2x − 3).","zh":"等差数列的中间项是相邻两项的平均数：(2x + 2) × 2 = (4x − 1) + (2x − 3)。"},{"en":"So 4x + 4 = 6x − 4, giving 2x = 8. (Check: 15, 10, 5 — arithmetic with d = −5. ✓)","zh":"故 4x + 4 = 6x − 4，得 2x = 8。（验证：15, 10, 5——等差数列，d = −5。✓）"}],"answer":{"en":"x = 4","zh":"x = 4"},"check":{"type":"numbers","sets":[[4]]}},{"id":"P453","kind":"contest","category":"mixed","difficulty":2,"source":"MAΘ 1990","title":{"en":"Problem 453 · Counting digits to number pages","zh":"竞赛题 453 · 页码用了多少数字"},"statement":{"en":"852 digits are used to number the pages of a book consecutively from page 1. How many pages are there in the book? (MAΘ 1990)","zh":"一本书从第 1 页起连续编页码，共用了 852 个数字。这本书有多少页？(MAΘ 1990)"},"steps":[{"en":"Pages 1–9 use 9 digits; pages 10–99 use 90 × 2 = 180 digits. So far: 189 digits for 99 pages.","zh":"第 1–9 页用 9 个数字；第 10–99 页用 90 × 2 = 180 个数字。至今：99 页共用 189 个数字。"},{"en":"Remaining digits: 852 − 189 = 663, all on 3-digit pages: 663 ⁄ 3 = 221 more pages.","zh":"剩余数字：852 − 189 = 663，全部用于三位数页码：663 ⁄ 3 = 221 页。"},{"en":"Total pages: 99 + 221.","zh":"总页数：99 + 221。"}],"answer":{"en":"320 pages","zh":"320 页"},"check":{"type":"numbers","sets":[[320]]}},{"id":"P454","kind":"contest","category":"mixed","difficulty":3,"source":"AHSME 1963","title":{"en":"Problem 454 · Arithmetic becomes geometric","zh":"竞赛题 454 · 等差变等比"},"statement":{"en":"Three numbers a, b, and c, none zero, form an arithmetic progression. Increasing a by 1 or increasing c by 2 results in a geometric progression. Find b. (AHSME 1963)","zh":"三个非零数 a、b、c 成等差数列。将 a 增加 1，或将 c 增加 2，都能得到等比数列。求 b。(AHSME 1963)"},"steps":[{"en":"Both changes give geometric progressions with the same middle term b: b² = (a + 1)c and b² = a(c + 2).","zh":"两种改变都得到以 b 为中间项的等比数列：b² = (a + 1)c 且 b² = a(c + 2)。"},{"en":"Equate: (a + 1)c = a(c + 2), so c = 2a. Since a, b, c are arithmetic, b = (a + c)⁄2 = 3a⁄2.","zh":"令两式相等：(a + 1)c = a(c + 2)，得 c = 2a。因 a, b, c 成等差，b = (a + c)⁄2 = 3a⁄2。"},{"en":"Substitute into b² = a(c + 2): (3a⁄2)² = a(2a + 2), i.e. 9a²⁄4 = 2a² + 2a, so a² = 8a and a = 8 (a ≠ 0).","zh":"代入 b² = a(c + 2)：(3a⁄2)² = a(2a + 2)，即 9a²⁄4 = 2a² + 2a，得 a² = 8a，a = 8（a ≠ 0）。"},{"en":"Check: 8, 12, 16 is arithmetic; 9, 12, 16 is geometric (r = 4⁄3); 8, 12, 18 is geometric (r = 3⁄2). ✓","zh":"验证：8, 12, 16 成等差；9, 12, 16 成等比（r = 4⁄3）；8, 12, 18 成等比（r = 3⁄2）。✓"}],"answer":{"en":"b = 12","zh":"b = 12"},"check":{"type":"numbers","sets":[[12]]}},{"id":"P455","kind":"contest","category":"proof","difficulty":3,"source":"AoPS Ch. 24 · Problem 455","title":{"en":"Problem 455 · Consecutive Fibonacci numbers","zh":"竞赛题 455 · 相邻斐波那契数"},"statement":{"en":"Prove that any two consecutive Fibonacci numbers Fₖ and Fₖ₊₁ are relatively prime.","zh":"证明任意两个相邻的斐波那契数 Fₖ 与 Fₖ₊₁ 互质。"},"steps":[{"en":"Let d divide both Fₖ₊₁ and Fₖ. Then d also divides their difference Fₖ₊₁ − Fₖ = Fₖ₋₁.","zh":"设 d 同时整除 Fₖ₊₁ 与 Fₖ，则 d 也整除它们的差 Fₖ₊₁ − Fₖ = Fₖ₋₁。"},{"en":"Repeat: d divides Fₖ₋₂, then Fₖ₋₃, and so on down to F₁ = 1 and F₀ = 1.","zh":"重复此过程：d 整除 Fₖ₋₂，再整除 Fₖ₋₃，……一直到 F₁ = 1 与 F₀ = 1。"},{"en":"A divisor of 1 must be 1, so gcd(Fₖ, Fₖ₊₁) = 1.","zh":"1 的约数只能是 1，故 gcd(Fₖ, Fₖ₊₁) = 1。"}],"answer":{"en":"gcd(Fₖ, Fₖ₊₁) = 1 — they are relatively prime. ∎","zh":"gcd(Fₖ, Fₖ₊₁) = 1——两数互质。∎"},"check":{"type":"self"}},{"id":"P456","kind":"contest","category":"mixed","difficulty":3,"source":"MAΘ 1990","title":{"en":"Problem 456 · Walking the plank","zh":"竞赛题 456 · 走跳板游戏"},"statement":{"en":"Ashley, Bob, Carol, and Doug are rescued from a desert island by a pirate who forces them to play a game. Each of the four, in alphabetical order by first names, is forced to roll two dice. If the total on the two dice is either 8 or 9, the person rolling the dice is forced to walk the plank. The players go in order until one player loses: A, B, C, D, A, B, … What is the probability that Doug survives? (MAΘ 1990)","zh":"Ashley、Bob、Carol、Doug 被海盗从荒岛救起后被迫玩一个游戏：四人按名字字母顺序依次掷两颗骰子，若点数之和为 8 或 9，掷骰者就得走跳板。按 A, B, C, D, A, B, … 的顺序进行，直到有人出局。求 Doug 存活的概率。(MAΘ 1990)"},"steps":[{"en":"Two dice total 8 in 5 ways and 9 in 4 ways, so each roll loses with probability p = 9⁄36 = 1⁄4 and survives with q = 3⁄4. The rolls form an infinite geometric process.","zh":"两颗骰子和为 8 有 5 种、和为 9 有 4 种，故每次掷骰出局概率 p = 9⁄36 = 1⁄4，存活概率 q = 3⁄4。掷骰过程构成无穷等比过程。"},{"en":"Doug (4th in each round) loses only if A, B, C all survive their rolls and then he fails, possibly after full surviving rounds: P(Doug loses) = Σ (q⁴)ᵐ · q³p = q³p ⁄ (1 − q⁴).","zh":"Doug（每轮第 4 个）出局当且仅当 A、B、C 都存活而他失败，中间可隔若干整轮全员存活：P(Doug 出局) = Σ (q⁴)ᵐ · q³p = q³p ⁄ (1 − q⁴)。"},{"en":"With q = 3⁄4: q³p = (27⁄64)(1⁄4) = 27⁄256 and 1 − q⁴ = 1 − 81⁄256 = 175⁄256, so P(Doug loses) = 27⁄175.","zh":"取 q = 3⁄4：q³p = (27⁄64)(1⁄4) = 27⁄256，1 − q⁴ = 1 − 81⁄256 = 175⁄256，故 P(Doug 出局) = 27⁄175。"},{"en":"Doug survives unless he is the one who loses: 1 − 27⁄175.","zh":"Doug 只要不是出局者就存活：1 − 27⁄175。"}],"answer":{"en":"148 ⁄ 175","zh":"148 ⁄ 175"},"check":{"type":"numbers","sets":[[0.8457142857142858]]}}],"toolkit":[{"title":{"en":"Arithmetic Sequences — common difference d","zh":"等差数列 —— 公差 d"},"rows":[{"label":{"en":"General term","zh":"通项公式"},"formula":"tₖ = a + (k − 1)d"},{"label":{"en":"Sum of n terms","zh":"前 n 项和"},"formula":"Sₙ = n⁄2 · (a + tₙ) = n⁄2 · (2a + (n − 1)d)"},{"label":{"en":"Spacing of terms","zh":"下标等距性质"},"formula":"tₖ + tₗ = tₘ + tₙ  ⇔  k + l = m + n"}]},{"title":{"en":"Geometric Sequences — common ratio r","zh":"等比数列 —— 公比 r"},"rows":[{"label":{"en":"General term","zh":"通项公式"},"formula":"tₖ = a·rᵏ⁻¹"},{"label":{"en":"Sum of n terms","zh":"前 n 项和"},"formula":"Sₙ = a(1 − rⁿ) ⁄ (1 − r)"},{"label":{"en":"Spacing of terms","zh":"下标等距性质"},"formula":"tₖ·tₗ = tₘ·tₙ  ⇔  k + l = m + n  (a ≠ 0, r ≠ 0)"},{"label":{"en":"Infinite sum, |r| < 1","zh":"无穷和，|r| < 1"},"formula":"S∞ = a ⁄ (1 − r)"}]},{"title":{"en":"Useful Sums & Telescoping","zh":"常用求和公式与裂项相消"},"rows":[{"label":{"en":"Sum of first n integers","zh":"前 n 个正整数和"},"formula":"Σ k = n(n + 1) ⁄ 2"},{"label":{"en":"Sum of first n squares","zh":"前 n 个平方数和"},"formula":"Σ k² = n(n + 1)(2n + 1) ⁄ 6"},{"label":{"en":"Sum of first n cubes","zh":"前 n 个立方数和"},"formula":"Σ k³ = [ n(n + 1) ⁄ 2 ]²"},{"label":{"en":"Telescoping series","zh":"裂项相消"},"formula":"if tₖ = uₖ − uₖ₋₁, then Σ tₖ = uₙ − u₀"}]},{"title":{"en":"Recursive Sequences","zh":"递推数列"},"rows":[{"label":{"en":"Key ideas","zh":"核心概念"},"formula":"recursion formula + initial term(s) → general (closed-form) term","note":{"en":"A recursion defines each term from previous term(s) and needs at least one given term, often t₁. The general term computes tₙ directly from n.","zh":"递推公式用前一项（或前几项）定义后一项，必须至少给出一个已知项（常为 t₁）。通项（闭式）则可由 n 直接算出 tₙ。"}}]},{"title":{"en":"Infinite Series & Convergence","zh":"无穷级数与收敛"},"rows":[{"label":{"en":"Convergent","zh":"收敛"},"formula":"partial sums Sₙ tend to a fixed value","note":{"en":"If the partial sums do not settle on one value, the series is divergent.","zh":"若部分和不趋于某个固定值，则级数发散。"}},{"label":{"en":"First test","zh":"首要判别"},"formula":"convergence ⇒ terms → 0 (not conversely!)","note":{"en":"Terms tending to 0 is necessary but not sufficient: 1 + ½ + ⅓ + ¼ + ⋯ (harmonic series) still diverges.","zh":"通项趋于 0 是必要条件而非充分条件：调和级数 1 + ½ + ⅓ + ¼ + ⋯ 的项趋于 0 却发散。"}},{"label":{"en":"Geometric convergence","zh":"等比级数收敛条件"},"formula":"converges ⇔ |r| < 1, sum = a ⁄ (1 − r)","note":{"en":"For |r| ≥ 1 the terms do not tend to 0 (r = −1 oscillates), so the series diverges.","zh":"|r| ≥ 1 时通项不趋于 0（r = −1 时振荡），级数发散。"}}]},{"title":{"en":"Σ and Π Notation","zh":"Σ 与 Π 记号"},"rows":[{"label":{"en":"Summation","zh":"求和记号"},"formula":"Σₖ₌₁ⁿ aₖ = a₁ + a₂ + ⋯ + aₙ"},{"label":{"en":"Split a sum","zh":"和的拆分"},"formula":"Σ (aₙ + bₙ) = Σ aₙ + Σ bₙ"},{"label":{"en":"Constant factor","zh":"常数因子"},"formula":"Σ c·aₙ = c · Σ aₙ"},{"label":{"en":"Product","zh":"连乘记号"},"formula":"Πₖ₌₁ⁿ aₖ = a₁ · a₂ · ⋯ · aₙ"},{"label":{"en":"Sequence shorthand","zh":"数列简记"},"formula":"{tₙ} means t₁, t₂, t₃, …","note":{"en":"The index in Σ, Π and { } is a dummy variable: it is substituted in and never appears in the final value.","zh":"Σ、Π 与 { } 中的下标是哑变量：只代入取值，不会出现在最终结果里。"}}]},{"title":{"en":"Means & Fibonacci","zh":"等差/等比中项与斐波那契"},"rows":[{"label":{"en":"Arithmetic mean","zh":"等差中项"},"formula":"xₙ = (xₙ₋₁ + xₙ₊₁) ⁄ 2","note":{"en":"Each term of an arithmetic sequence is the average of its two neighbors. “Insert means between A and B” = build a sequence from A to B.","zh":"等差数列每一项都是其相邻两项的平均数。“在 A 与 B 之间插入中项”即构造从 A 到 B 的数列。"}},{"label":{"en":"Geometric mean","zh":"等比中项"},"formula":"xₙ = √(xₙ₋₁ · xₙ₊₁)","note":{"en":"Each (positive) term of a geometric sequence is the geometric mean of its two neighbors.","zh":"等比数列每一（正）项都是其相邻两项的等比中项。"}},{"label":{"en":"Fibonacci sequence","zh":"斐波那契数列"},"formula":"F₀ = F₁ = 1,  Fₙ₊₂ = Fₙ₊₁ + Fₙ","note":{"en":"1, 1, 2, 3, 5, 8, 13, … — each term is the sum of the previous two. Identity: Fₙ₊₂ = Σᵢ₌₀ⁿ Fᵢ + 1.","zh":"1, 1, 2, 3, 5, 8, 13, …——每一项等于前两项之和。恒等式：Fₙ₊₂ = Σᵢ₌₀ⁿ Fᵢ + 1。"}}]}],"ui":{"explorer":{"en":"Sequence Explorer","zh":"数列探索器"},"arithmetic":{"en":"Arithmetic","zh":"等差"},"geometric":{"en":"Geometric","zh":"等比"},"firstTerm":{"en":"First term a","zh":"首项 a"},"diff":{"en":"Difference d","zh":"公差 d"},"ratio":{"en":"Ratio r","zh":"公比 r"},"numTerms":{"en":"Terms shown n","zh":"显示项数 n"},"partialSum":{"en":"Partial sum Sₙ","zh":"部分和 Sₙ"},"toolkit":{"en":"Toolkit","zh":"工具箱"},"samples":{"en":"Worked Examples","zh":"例题精讲"},"problems":{"en":"Problem Set","zh":"习题集"},"contest":{"en":"Chapter-End Problems · AoPS Ch. 24","zh":"章末竞赛题 · AoPS 第 24 章"},"search":{"en":"Search problems…","zh":"搜索题目…"},"all":{"en":"All","zh":"全部"},"showStep":{"en":"Show next step","zh":"显示下一步"},"hideSteps":{"en":"Hide steps","zh":"收起步骤"},"showAnswer":{"en":"Show answer","zh":"显示答案"},"answer":{"en":"Answer","zh":"答案"},"step":{"en":"Step","zh":"步骤"},"todo":{"en":"To do","zh":"未做"},"attempted":{"en":"Attempted","zh":"已尝试"},"mastered":{"en":"Mastered","zh":"已掌握"},"random":{"en":"🎲 Random problem","zh":"🎲 随机一题"},"reset":{"en":"Reset progress","zh":"重置进度"},"masteredCount":{"en":"mastered","zh":"已掌握"},"noResults":{"en":"No problems match your filters.","zh":"没有符合筛选条件的题目。"},"statusFilter":{"en":"Status","zh":"状态"},"difficulty":{"en":"Difficulty","zh":"难度"},"yourAnswer":{"en":"Your answer","zh":"你的答案"},"answerPlaceholder":{"en":"Type your answer…","zh":"输入你的答案…"},"proofPlaceholder":{"en":"Write your proof or reasoning…","zh":"写下你的证明或思路…"},"submit":{"en":"Submit & check","zh":"提交并批改"},"compare":{"en":"Submit & compare with the solution","zh":"提交并对照解答"},"correct":{"en":"Correct!","zh":"答对了！"},"incorrect":{"en":"Not quite — look at the steps and try again.","zh":"还不对——看看分步提示，再试一次。"},"unparseable":{"en":"I couldn't read that as a number. Try a number, a fraction like 8/9, or an expression like (3+√5)/2.","zh":"这个答案没法识别。试试数字、分数（如 8/9），或 (3+√5)/2 这类表达式。"},"unrecognized":{"en":"That doesn't match the expected answer yet — check the steps and try again.","zh":"和标准答案还对不上——看看分步提示，再试一次。"},"attempts":{"en":"attempts","zh":"次尝试"},"lastAnswer":{"en":"Last answer","zh":"上次答案"},"solvedCount":{"en":"answered correctly","zh":"答对"},"multiHint":{"en":"Separate multiple values with commas.","zh":"多个数值用逗号分隔。"},"formatHint":{"en":"Fractions (8/9), decimals, and expressions like (3+√5)/2 all work.","zh":"分数（8/9）、小数，以及 (3+√5)/2 这类表达式都可以。"},"selfPrompt":{"en":"Write your solution first, then submit to compare it with the worked solution and grade yourself.","zh":"先写下你的解法，再提交对照分步解答，并给自己判分。"},"selfQuestion":{"en":"Does your solution match?","zh":"你的解法和解答一致吗？"},"selfYes":{"en":"Yes — I got it right","zh":"一致——我做对了"},"selfNo":{"en":"Not yet","zh":"还不一致"},"selfWrong":{"en":"Marked as not yet — study the steps and try again later.","zh":"已记为未做对——看完分步解答，过后再来试一次。"}},"categoryLabel":{"arithmetic":{"en":"Arithmetic","zh":"等差数列"},"geometric":{"en":"Geometric","zh":"等比数列"},"mixed":{"en":"Mixed & Recursive","zh":"混合与递推"},"sums":{"en":"Sums & Series","zh":"求和与级数"},"proof":{"en":"Proof","zh":"证明题"}}};
+    </script>
+    <script>
+"use strict";
+/* ---------- answer grading (ported from the online version) ---------- */
+var VULGAR = {
+  "¼": "0.25", "½": "0.5", "¾": "0.75",
+  "⅓": "0.3333333333333333", "⅔": "0.6666666666666666",
+  "⅙": "0.16666666666666666", "⅚": "0.8333333333333333",
+  "⅛": "0.125", "⅜": "0.375", "⅝": "0.625", "⅞": "0.875",
+  "⅕": "0.2", "⅖": "0.4", "⅗": "0.6", "⅘": "0.8"
+};
+var UNIT_WORDS = /terms?|rows?|pages?|cents?|grains?|loaves|books?|项|行|页|美分|粒|条|本|个|块|本书/g;
+
+function preprocessPart(raw) {
+  var s = raw;
+  s = s.replace(/(\d)\s+(\d+)\s*\/\s*(\d+)/g, "($1+$2/$3)");
+  s = s.replace(/(\d)([¼½¾⅓⅔⅙⅚⅛⅜⅝⅞⅕⅖⅗⅘])/g, function (_m, d, v) { return d + "+" + VULGAR[v]; });
+  for (var ch in VULGAR) s = s.split(ch).join("(" + VULGAR[ch] + ")");
+  s = s.replace(/(\d)\s*[×*]\s*10\s*\^/g, "$1e");
+  if (s.indexOf("=") >= 0) s = s.slice(s.lastIndexOf("=") + 1);
+  else s = s.replace(/^[^0-9.+(√-]*[:：]/, "");
+  s = s.replace(UNIT_WORDS, " ");
+  s = s.replace(/[°$…]/g, " ");
+  return s.trim();
+}
+
+function evaluate(src) {
+  var s = src, pos = 0;
+  function peek() { while (pos < s.length && /\s/.test(s[pos])) pos++; return s[pos]; }
+  function parseExpr() {
+    var v = parseTerm(); if (v === null) return null;
+    while (peek() === "+" || peek() === "-") {
+      var op = s[pos++]; var rhs = parseTerm(); if (rhs === null) return null;
+      v = op === "+" ? v + rhs : v - rhs;
+    }
+    return v;
+  }
+  function parseTerm() {
+    var v = parseFactor(); if (v === null) return null;
+    for (;;) {
+      var c = peek();
+      if (c === "*" || c === "/" || c === "×" || c === "·") {
+        pos++; var rhs = parseFactor(); if (rhs === null) return null;
+        v = (c === "*" || c === "×" || c === "·") ? v * rhs : v / rhs;
+      } else if (c === "(" || c === "√" || c === "π" || s.indexOf("sqrt", pos) === pos) {
+        var r2 = parseFactor(); if (r2 === null) return null; v = v * r2;
+      } else return v;
+    }
+  }
+  function parseFactor() {
+    var base = parseUnary(); if (base === null) return null;
+    if (peek() === "^") { pos++; var e = parseFactor(); if (e === null) return null; return Math.pow(base, e); }
+    return base;
+  }
+  function parseUnary() {
+    if (peek() === "-") { pos++; var v = parseUnary(); return v === null ? null : -v; }
+    if (peek() === "+") { pos++; return parseUnary(); }
+    return parsePrimary();
+  }
+  function parsePrimary() {
+    var c = peek();
+    if (c === "(") { pos++; var v = parseExpr(); if (v === null || peek() !== ")") return null; pos++; return v; }
+    if (c === "√") { pos++; var v2 = parsePrimary(); return v2 === null ? null : Math.sqrt(v2); }
+    if (c === "π") { pos++; return Math.PI; }
+    if (s.indexOf("sqrt", pos) === pos) { pos += 4; var v3 = parsePrimary(); return v3 === null ? null : Math.sqrt(v3); }
+    peek();
+    var m = /^\d+\.?\d*(?:e[+-]?\d+)?/i.exec(s.slice(pos)) || /^\.\d+/.exec(s.slice(pos));
+    if (m) { pos += m[0].length; var v4 = Number(m[0]); return isFinite(v4) ? v4 : null; }
+    return null;
+  }
+  if (s.trim().length === 0) return null;
+  var v = parseExpr();
+  if (v === null || !isFinite(v)) return null;
+  peek();
+  if (pos !== s.length) return null;
+  return v;
+}
+
+function parseValues(variant) {
+  var s = variant
+    .replace(/[−–]/g, "-").replace(/，/g, ",").replace(/；/g, ";").replace(/、/g, ",")
+    .replace(/\s+or\s+/gi, ",").replace(/\s+and\s+/gi, ",").replace(/或/g, ",").replace(/和/g, ",");
+  for (var i = 0; i < 4; i++) s = s.replace(/(\d),(\d{3})(?!\d)/g, "$1$2");
+  var parts = s.split(/[,;]/).map(function (p) { return p.trim(); }).filter(function (p) { return p.length > 0; });
+  if (parts.length === 0) return null;
+  var values = [];
+  for (var j = 0; j < parts.length; j++) {
+    var v = evaluate(preprocessPart(parts[j]));
+    if (v === null) {
+      if (parts.length === 1) {
+        var toks = parts[0].split(/\s+/).filter(Boolean);
+        if (toks.length > 1) {
+          var sub = [], ok = true;
+          for (var k = 0; k < toks.length; k++) {
+            var tv = evaluate(preprocessPart(toks[k]));
+            if (tv === null) { ok = false; break; }
+            sub.push(tv);
+          }
+          if (ok) return sub;
+        }
+      }
+      return null;
+    }
+    values.push(v);
+  }
+  return values;
+}
+
+function matchSets(values, sets, relTol) {
+  var sorted = values.slice().sort(function (a, b) { return a - b; });
+  for (var i = 0; i < sets.length; i++) {
+    var set = sets[i];
+    if (set.length !== sorted.length) continue;
+    var exp = set.slice().sort(function (a, b) { return a - b; });
+    var ok = true;
+    for (var j = 0; j < exp.length; j++) {
+      var tol = Math.max(0.015, relTol * Math.abs(exp[j]));
+      if (Math.abs(sorted[j] - exp[j]) > tol) { ok = false; break; }
+    }
+    if (ok) return true;
+  }
+  return false;
+}
+
+function gradeNumbers(check, input) {
+  var variants = input.indexOf("±") >= 0
+    ? [input.replace(/±/g, "+"), input.replace(/±/g, "-")]
+    : input.indexOf("+/-") >= 0
+      ? [input.replace(/\+\/-/g, "+"), input.replace(/\+\/-/g, "-")]
+      : [input];
+  var anyParsed = false;
+  for (var i = 0; i < variants.length; i++) {
+    var values = parseValues(variants[i]);
+    if (values === null) continue;
+    anyParsed = true;
+    if (matchSets(values, check.sets, check.relTol || 0)) return "correct";
+  }
+  return anyParsed ? "wrong" : "unparseable";
+}
+
+function normText(s) { return s.toLowerCase().replace(/\s+/g, "").replace(/−/g, "-").replace(/⁄/g, "/"); }
+var SUPER_MAP = { "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4", "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9", "ⁿ": "n", "ᵏ": "k", "⁻": "-", "⁺": "+" };
+var SUB_MAP = { "₀": "0", "₁": "1", "₂": "2", "₃": "3", "₄": "4", "₅": "5", "₆": "6", "₇": "7", "₈": "8", "₉": "9", "ₙ": "n", "₋": "-", "₊": "+", "ₖ": "k", "ᵢ": "i", "ᵣ": "r", "₌": "=" };
+function normExpr(s) {
+  var x = s.toLowerCase().replace(/\s+/g, "");
+  x = x.replace(/[{}_]/g, "");
+  x = x.replace(/−/g, "-").replace(/⁄/g, "/");
+  x = x.replace(/·/g, "*").replace(/×/g, "*");
+  for (var ch in VULGAR) x = x.split(ch).join("(" + VULGAR[ch] + ")");
+  x = x.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹ⁿᵏ⁻⁺]+/g, function (run) {
+    return "^(" + run.split("").map(function (c) { return SUPER_MAP[c] || c; }).join("") + ")";
+  });
+  x = x.replace(/[₀₁₂₃₄₅₆₇₈₉ₙ₋₊ₖᵢᵣ₌]/g, function (c) { return SUB_MAP[c] || c; });
+  x = x.replace(/[()]/g, "");
+  x = x.replace(/\*/g, "");
+  return x;
+}
+function gradeText(check, input) {
+  var n = normText(input);
+  if (n.length === 0) return "unparseable";
+  var bad = check.noneOf || [];
+  for (var i = 0; i < bad.length; i++) if (n.indexOf(normText(bad[i])) >= 0) return "wrong";
+  if (check.allOf && !check.allOf.every(function (a) { return n.indexOf(normText(a)) >= 0; })) return "wrong";
+  if (check.anyOf && !check.anyOf.some(function (a) { return n.indexOf(normText(a)) >= 0; })) return "wrong";
+  return "correct";
+}
+function gradeExpr(check, input) {
+  var n = normExpr(input);
+  if (n.length === 0) return "unparseable";
+  var ok = check.groups.every(function (group) {
+    return group.some(function (v) { return n.indexOf(normExpr(v)) >= 0; });
+  });
+  return ok ? "correct" : "wrong";
+}
+function normalizeInput(s) {
+  s = String(s).replace(/[\uFF01-\uFF5E]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); });
+  return s.replace(/\u3000/g, " ").replace(/[⁄∕]/g, "/").replace(/。/g, ".");
+}
+function gradeAnswer(check, input) {
+  input = normalizeInput(input);
+  if (check.type === "numbers") return gradeNumbers(check, input);
+  if (check.type === "text") return gradeText(check, input);
+  if (check.type === "expr") return gradeExpr(check, input);
+  return "wrong"; /* self-graded in the UI */
+}
+
+/* ---------- app ---------- */
+var PROBLEMS = DATA.problems, TOOLKIT = DATA.toolkit, UI = DATA.ui, CATLABEL = DATA.categoryLabel;
+var CATEGORIES = ["arithmetic", "geometric", "mixed", "sums", "proof"];
+var STORE_KEY = "seqseries-github-static-v1";
+
+var EXTRA = {
+  storeNote: { en: "Progress, attempts and language are saved in this browser on this device only.", zh: "做题进度、答题记录和语言设置只保存在当前设备的浏览器里。" },
+  footer: { en: "Content adapted from the “Sequences and Series” problem set and Chapter 24 of AoPS, The Art of Problem Solving.", zh: "内容改编自《Sequences and Series》习题集与 AoPS《The Art of Problem Solving》第 24 章。" }
+};
+
+function defaultStore() { return { lang: null, status: {}, attempts: {} }; }
+function loadStore() {
+  try {
+    var raw = localStorage.getItem(STORE_KEY);
+    if (raw) { var p = JSON.parse(raw); if (p && typeof p === "object") return Object.assign(defaultStore(), p); }
+  } catch (e) {}
+  return defaultStore();
+}
+var store = loadStore();
+function saveStore() { try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) {} }
+
+var lang = store.lang || ((navigator.language || "en").toLowerCase().indexOf("zh") === 0 ? "zh" : "en");
+function t(b) { return b[lang]; }
+
+var resetArmed = false;
+var query = "", catFilter = "all", statusFilter = "all", randomId = null;
+var cardState = {}; /* id -> {shown, showAns, draft, dirty, verdict, compared, selfVerdict} */
+function cs(id) {
+  if (!cardState[id]) cardState[id] = { shown: 0, showAns: false, draft: null, dirty: false, verdict: null, compared: false, selfVerdict: null };
+  return cardState[id];
+}
+function statusOf(id) { return store.status[id] || "todo"; }
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function fmt(n) {
+  if (!isFinite(n)) return "—";
+  var r = Math.round(n * 10000) / 10000;
+  return Number.isInteger(r) ? r.toLocaleString("en-US") : String(r);
+}
+
+/* explorer state */
+var exMode = "arith", exA = 3, exStep = 4, exN = 8;
+
+/* ----- rendering ----- */
+var appEl = document.getElementById("app");
+
+function render() {
+  resetArmed = false; clearTimeout(window.__ssR);
+  document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+  var solved = PROBLEMS.filter(function (p) { var a = store.attempts[p.id]; return a && a.correct; }).length;
+  var mastered = PROBLEMS.filter(function (p) { return statusOf(p.id) === "mastered"; }).length;
+  var h = "";
+
+  /* top bar */
+  h += '<div class="topbar"><div class="lang-group" role="group" aria-label="Language / 语言">'
+    + '<button type="button" data-act="lang" data-v="en" class="' + (lang === "en" ? "on" : "") + '">EN</button>'
+    + '<button type="button" data-act="lang" data-v="zh" class="' + (lang === "zh" ? "on" : "") + '">中文</button></div>'
+    + '<span class="counts">✓ ' + solved + "/" + PROBLEMS.length + " " + esc(t(UI.solvedCount)) + " · ★ " + mastered + " " + esc(t(UI.masteredCount)) + "</span>"
+    + '<button type="button" class="btn-outline" data-act="reset">' + esc(t(UI.reset)) + "</button></div>";
+
+  /* explorer */
+  h += renderExplorer();
+
+  /* toolkit */
+  h += '<section class="block"><h2 class="sec font-display">' + esc(t(UI.toolkit)) + '</h2><div class="toolkit-grid">';
+  TOOLKIT.forEach(function (sec) {
+    h += '<div class="card"><h3 class="font-display">' + esc(t(sec.title)) + '</h3><ul>';
+    sec.rows.forEach(function (r) {
+      h += '<li><span class="rlabel">' + esc(t(r.label)) + '</span><p class="formula font-display">' + esc(r.formula) + "</p>"
+        + (r.note ? '<p class="note">' + esc(t(r.note)) + "</p>" : "") + "</li>";
+    });
+    h += "</ul></div>";
+  });
+  h += "</div></section>";
+
+  /* filters */
+  h += '<section class="block"><div class="filter-row">'
+    + '<input class="search" type="search" data-role="search" placeholder="' + esc(t(UI.search)) + '" aria-label="' + esc(t(UI.search)) + '" value="' + esc(query) + '">'
+    + '<button type="button" class="btn-amber" data-act="random">' + esc(t(UI.random)) + "</button></div>"
+    + '<div class="chips" role="group" aria-label="Category">'
+    + chip("cat", "all", t(UI.all), catFilter === "all")
+    + CATEGORIES.map(function (c) { return chip("cat", c, t(CATLABEL[c]), catFilter === c); }).join("")
+    + "</div>"
+    + '<div class="chips" role="group" aria-label="' + esc(t(UI.statusFilter)) + '"><span class="clab">' + esc(t(UI.statusFilter)) + ":</span>"
+    + ["all", "todo", "attempted", "mastered"].map(function (s) {
+        return chip("status", s, s === "all" ? t(UI.all) : t(UI[s]), statusFilter === s);
+      }).join("")
+    + "</div></section>";
+
+  /* problem sections */
+  var filtered = PROBLEMS.filter(function (p) {
+    if (catFilter !== "all" && p.category !== catFilter) return false;
+    if (statusFilter !== "all" && statusOf(p.id) !== statusFilter) return false;
+    if (query.trim()) {
+      var q = query.trim().toLowerCase();
+      var hay = (p.id + " " + p.title.en + " " + p.title.zh + " " + p.statement.en + " " + p.statement.zh).toLowerCase();
+      if (hay.indexOf(q) < 0) return false;
+    }
+    return true;
+  });
+  var samples = filtered.filter(function (p) { return p.kind === "sample"; });
+  var problems = filtered.filter(function (p) { return p.kind === "problem"; });
+  var contest = filtered.filter(function (p) { return p.kind === "contest"; });
+
+  if (samples.length) h += section(t(UI.samples), null, samples);
+  h += '<section class="block"><h2 class="sec font-display">' + esc(t(UI.problems)) + ' <span class="n">(' + problems.length + ")</span></h2>"
+    + (problems.length ? '<div class="stack">' + problems.map(renderCard).join("") + "</div>"
+       : (samples.length === 0 && contest.length === 0 ? '<p class="empty">' + esc(t(UI.noResults)) + "</p>" : ""))
+    + "</section>";
+  if (contest.length) h += section(t(UI.contest), contest.length, contest);
+
+  h += "<footer><p>" + esc(t(EXTRA.storeNote)) + "</p><p>" + esc(t(EXTRA.footer)) + "</p></footer>";
+
+  appEl.innerHTML = h;
+  wireExplorer();
+}
+
+function section(title, count, list) {
+  return '<section class="block"><h2 class="sec font-display">' + esc(title)
+    + (count !== null ? ' <span class="n">(' + count + ")</span>" : "")
+    + '</h2><div class="stack">' + list.map(renderCard).join("") + "</div></section>";
+}
+function chip(kind, v, label, on) {
+  return '<button type="button" class="chip' + (on ? " on" : "") + '" data-act="' + kind + '" data-v="' + esc(v) + '">' + esc(label) + "</button>";
+}
+
+function renderExplorer() {
+  var stepMin = exMode === "arith" ? -10 : -3, stepMax = 10;
+  return '<section class="card" style="margin-top:1rem"><h2 class="font-display" style="margin:0;font-size:1.25rem;font-weight:700">' + esc(t(UI.explorer)) + "</h2>"
+    + '<div class="seg" role="group" aria-label="' + esc(t(UI.explorer)) + '">'
+    + '<button type="button" data-ex="mode" data-v="arith" class="' + (exMode === "arith" ? "on" : "") + '">' + esc(t(UI.arithmetic)) + "</button>"
+    + '<button type="button" data-ex="mode" data-v="geo" class="' + (exMode === "geo" ? "on" : "") + '">' + esc(t(UI.geometric)) + "</button></div>"
+    + '<div class="sliders">'
+    + slider("a", t(UI.firstTerm), exA, -10, 20)
+    + slider("step", exMode === "arith" ? t(UI.diff) : t(UI.ratio), exStep, stepMin, stepMax)
+    + slider("n", t(UI.numTerms), exN, 3, 12)
+    + "</div>"
+    + explorerOutput()
+    + "</section>";
+}
+function explorerOutput() {
+  var terms = [];
+  for (var i = 0; i < exN; i++) terms.push(exMode === "arith" ? exA + i * exStep : exA * Math.pow(exStep, i));
+  var sum = terms.reduce(function (s, v) { return s + v; }, 0);
+  var termsHtml = terms.map(function (v) { return "<b>" + esc(fmt(v)) + "</b>"; }).join('<span class="sep">, </span>') + '<span class="dots">, …</span>';
+  var stepTxt = exStep < 0 ? "−" + Math.abs(exStep) : String(exStep);
+  var aTxt = exA < 0 ? "−" + Math.abs(exA) : String(exA);
+  var formula = exMode === "arith" ? "tₙ = " + aTxt + " + (n − 1)(" + stepTxt + ")" : "tₙ = " + aTxt + " · (" + stepTxt + ")ⁿ⁻¹";
+  return '<div data-ex-out><p class="terms font-display" aria-label="terms">' + termsHtml + "</p>"
+    + '<p class="sumline"><span class="lab">' + esc(t(UI.partialSum)) + " = </span><strong class='val font-display'>" + esc(fmt(sum)) + '</strong> <span class="lab">· ' + esc(formula) + "</span></p></div>";
+}
+function slider(key, label, val, min, max) {
+  return '<label><span class="lab">' + esc(label) + ': <strong>' + esc(val) + '</strong></span>'
+    + '<input type="range" data-ex="' + key + '" min="' + min + '" max="' + max + '" value="' + val + '" aria-label="' + esc(label) + '"></label>';
+}
+function wireExplorer() {
+  appEl.querySelectorAll("[data-ex]").forEach(function (el) {
+    el.addEventListener("click", function () {
+      if (el.getAttribute("data-ex") === "mode") {
+        exMode = el.getAttribute("data-v");
+        var min = exMode === "arith" ? -10 : -3;
+        if (exStep < min) exStep = min; if (exStep > 10) exStep = 10;
+        render();
+      }
+    });
+    el.addEventListener("input", function () {
+      var k = el.getAttribute("data-ex"), v = Number(el.value);
+      if (k === "a") exA = v; else if (k === "step") exStep = v; else if (k === "n") exN = v;
+      var strong = el.parentNode.querySelector(".lab strong");
+      if (strong) strong.textContent = String(v);
+      var out = appEl.querySelector("[data-ex-out]");
+      if (out) out.outerHTML = explorerOutput();
+    });
+  });
+}
+
+function renderCard(p) {
+  var st = cs(p.id);
+  var attempt = store.attempts[p.id];
+  if (st.draft === null) st.draft = attempt ? attempt.answer : "";
+  var status = statusOf(p.id);
+  var isSelf = p.check.type === "self";
+  var h = '<article class="card' + (randomId === p.id ? " highlight" : "") + '" id="card-' + p.id + '">';
+  h += '<div class="meta-row"><span class="tag-cat">' + esc(t(CATLABEL[p.category])) + "</span>"
+    + (p.source ? '<span class="tag-src">' + esc(p.source) + "</span>" : "")
+    + '<span class="stars" aria-label="' + esc(t(UI.difficulty)) + '">' + "★".repeat(p.difficulty) + "☆".repeat(3 - p.difficulty) + "</span>"
+    + (attempt && attempt.correct ? '<span class="tag-correct">✓ ' + esc(t(UI.correct)) + "</span>" : "")
+    + '<span class="status-btns">'
+    + ["todo", "attempted", "mastered"].map(function (s) {
+        return '<button type="button" data-act="setstatus" data-id="' + p.id + '" data-v="' + s + '" class="' + (status === s ? "on" + (s === "mastered" ? " mastered" : "") : "") + '">' + esc(t(UI[s])) + "</button>";
+      }).join("")
+    + "</span></div>";
+  h += '<h3 class="p-title font-display">' + esc(t(p.title)) + "</h3>";
+  h += '<p class="p-statement font-display">' + esc(t(p.statement)) + "</p>";
+
+  if (st.shown > 0) {
+    h += '<ol class="steps">';
+    p.steps.slice(0, st.shown).forEach(function (s, i) {
+      h += '<li><span class="step-n">' + esc(t(UI.step)) + " " + (i + 1) + ". </span>" + esc(t(s)) + "</li>";
+    });
+    h += "</ol>";
+  }
+  if (st.showAns) {
+    h += '<p class="answer-box"><span class="alab">' + esc(t(UI.answer)) + ': </span><span class="aval font-display">' + esc(t(p.answer)) + "</span></p>";
+  }
+  h += '<div class="card-actions">';
+  if (st.shown < p.steps.length) {
+    h += '<button type="button" class="btn-step" data-act="step" data-id="' + p.id + '">' + esc(t(UI.showStep)) + " (" + st.shown + "/" + p.steps.length + ")</button>";
+  } else {
+    h += '<button type="button" class="btn-ghost" data-act="hidesteps" data-id="' + p.id + '">' + esc(t(UI.hideSteps)) + "</button>";
+  }
+  if (!st.showAns) h += '<button type="button" class="btn-ghost" data-act="showans" data-id="' + p.id + '">' + esc(t(UI.showAnswer)) + "</button>";
+  h += "</div>";
+
+  /* answer area */
+  h += '<div class="answer-area"><form data-form="' + p.id + '"><label for="answer-' + p.id + '">' + esc(t(UI.yourAnswer)) + "</label>";
+  if (isSelf) {
+    h += '<textarea class="answer-input" id="answer-' + p.id + '" data-input="' + p.id + '" rows="3" placeholder="' + esc(t(UI.proofPlaceholder)) + '">' + esc(st.draft) + "</textarea>"
+      + '<p class="hint-line">' + esc(t(UI.selfPrompt)) + "</p>"
+      + '<div style="margin-top:0.5rem"><button type="submit" class="btn-submit">' + esc(t(UI.compare)) + "</button></div>";
+  } else {
+    h += '<div class="answer-input-row"><input class="answer-input" id="answer-' + p.id + '" data-input="' + p.id + '" type="text" autocomplete="off" placeholder="' + esc(t(UI.answerPlaceholder)) + '" value="' + esc(st.draft) + '">'
+      + '<button type="submit" class="btn-submit">' + esc(t(UI.submit)) + "</button></div>";
+    var hint = p.check.hint ? t(p.check.hint)
+      : (p.check.type === "numbers" && Math.max.apply(null, p.check.sets.map(function (s) { return s.length; })) > 1) ? t(UI.multiHint)
+      : p.check.type === "numbers" ? t(UI.formatHint) : "";
+    if (hint) h += '<p class="hint-line">' + esc(hint) + "</p>";
+  }
+  h += "</form>";
+
+  if (!isSelf) {
+    if (st.verdict === "correct") h += '<p class="verdict ok" role="status">✓ ' + esc(t(UI.correct)) + "</p>";
+    else if (st.verdict === "wrong") h += '<p class="verdict no" role="status">✗ ' + esc(p.check.type === "numbers" ? t(UI.incorrect) : t(UI.unrecognized)) + "</p>";
+    else if (st.verdict === "unparseable") h += '<p class="verdict no" role="status">' + esc(t(UI.unparseable)) + "</p>";
+  } else {
+    if (st.compared && st.selfVerdict === null) {
+      h += '<div class="self-grade"><span>' + esc(t(UI.selfQuestion)) + "</span>"
+        + '<button type="button" class="btn-step" data-act="selfgrade" data-id="' + p.id + '" data-v="1">' + esc(t(UI.selfYes)) + "</button>"
+        + '<button type="button" class="btn-ghost" data-act="selfgrade" data-id="' + p.id + '" data-v="0">' + esc(t(UI.selfNo)) + "</button></div>";
+    } else if (st.selfVerdict === true) {
+      h += '<p class="verdict ok" role="status">✓ ' + esc(t(UI.correct)) + "</p>";
+    } else if (st.selfVerdict === false) {
+      h += '<p class="verdict no" role="status">' + esc(t(UI.selfWrong)) + "</p>";
+    }
+  }
+
+  if (attempt) {
+    h += '<p class="attempt-line">' + esc(t(UI.lastAnswer)) + ": <b>" + esc(attempt.answer) + "</b> · " + attempt.tries + " " + esc(t(UI.attempts)) + (attempt.correct ? " · ✓" : "") + "</p>";
+  }
+  h += "</div></article>";
+  return h;
+}
+
+/* ----- actions ----- */
+function recordAttempt(id, answer, correct) {
+  var prev = store.attempts[id];
+  store.attempts[id] = { answer: answer, correct: correct, tries: (prev ? prev.tries : 0) + 1 };
+  saveStore();
+}
+function submitAnswer(id) {
+  var p = PROBLEMS.filter(function (x) { return x.id === id; })[0];
+  var st = cs(id);
+  if (p.check.type === "self") {
+    st.compared = true; st.selfVerdict = null; st.shown = p.steps.length; st.showAns = true;
+    render(); return;
+  }
+  var v = gradeAnswer(p.check, st.draft || "");
+  st.verdict = v;
+  if (v === "correct" || v === "wrong") recordAttempt(id, (st.draft || "").trim(), v === "correct");
+  render();
+}
+
+document.addEventListener("submit", function (e) {
+  var f = e.target.closest ? e.target.closest("[data-form]") : null;
+  if (f) { e.preventDefault(); submitAnswer(f.getAttribute("data-form")); }
+});
+document.addEventListener("input", function (e) {
+  var el = e.target;
+  if (el.getAttribute && el.getAttribute("data-input")) {
+    var st = cs(el.getAttribute("data-input"));
+    st.draft = el.value; st.dirty = true; st.verdict = null;
+    var card = el.closest("article");
+    if (card) card.querySelectorAll(".verdict").forEach(function (v) { v.remove(); });
+  }
+  if (el.getAttribute && el.getAttribute("data-role") === "search") {
+    query = el.value;
+    clearTimeout(window.__ssT);
+    window.__ssT = setTimeout(function () {
+      var pos = el.selectionStart;
+      render();
+      var s = appEl.querySelector("[data-role='search']");
+      if (s) { s.focus(); try { s.setSelectionRange(pos, pos); } catch (err) {} }
+    }, 250);
+  }
+});
+document.addEventListener("click", function (e) {
+  var el = e.target.closest ? e.target.closest("[data-act]") : null;
+  if (!el) return;
+  var act = el.getAttribute("data-act"), id = el.getAttribute("data-id"), v = el.getAttribute("data-v");
+  if (act === "lang") { lang = v; store.lang = v; saveStore(); render(); }
+  else if (act === "reset" && !resetArmed) {
+    resetArmed = true; el.textContent = lang === "zh" ? "确认重置？" : "Confirm reset?"; el.classList.add("armed");
+    clearTimeout(window.__ssR);
+    window.__ssR = setTimeout(function () { resetArmed = false; el.textContent = t(UI.reset); el.classList.remove("armed"); }, 3000);
+  }
+  else if (act === "reset") { resetArmed = false; clearTimeout(window.__ssR); store = defaultStore(); store.lang = lang; cardState = {}; randomId = null; saveStore(); render(); }
+  else if (act === "random") {
+    var pool = PROBLEMS.filter(function (p) { return p.kind !== "sample"; });
+    var pick = pool[Math.floor(Math.random() * pool.length)];
+    if (!pick) return;
+    randomId = pick.id; catFilter = "all"; statusFilter = "all"; query = "";
+    render();
+    var card = document.getElementById("card-" + pick.id);
+    if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  else if (act === "cat") { catFilter = v; render(); }
+  else if (act === "status") { statusFilter = v; render(); }
+  else if (act === "setstatus") { store.status[id] = v; saveStore(); render(); }
+  else if (act === "step") { var st1 = cs(id); st1.shown = Math.min(st1.shown + 1, 99); render(); }
+  else if (act === "hidesteps") { cs(id).shown = 0; render(); }
+  else if (act === "showans") { cs(id).showAns = true; render(); }
+  else if (act === "selfgrade") {
+    var p = PROBLEMS.filter(function (x) { return x.id === id; })[0];
+    var st2 = cs(id), ok = v === "1";
+    st2.selfVerdict = ok;
+    recordAttempt(id, (st2.draft || "").trim() === "" ? "(proof)" : (st2.draft || "").trim(), ok);
+    render();
+  }
+});
+
+render();
+
+    </script>
+  
+
+</body></html>
